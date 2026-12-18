@@ -77,6 +77,9 @@ kbd{font:inherit;opacity:.7}
 /* minijogos */
 .mini{margin-top:6px}
 .pad{display:block;width:min(200px,58vw);aspect-ratio:1;touch-action:none;border:3px solid var(--line);background:#0c0b18;cursor:crosshair;margin:4px 0}
+.olist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px}.olist .opt{border-color:#f4f0e655;margin:0}
+.ducts{font:16px/1.4 monospace;color:var(--gold);letter-spacing:2px;min-height:1.4em;margin:2px 0}
+.meter.water{position:relative}.meter.water .tz{position:absolute;top:0;bottom:0;background:#4aa8ff44;border-right:2px dashed #4aa8ff}.meter.water .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#7cc4ff}
 .pose{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .swing{position:relative;height:28px;border:3px solid var(--line);background:#0c0b18;margin:6px 0}
 .swing .zone{position:absolute;right:0;top:0;bottom:0;background:#ffd84a55}
@@ -202,8 +205,8 @@ const DAYS=[
  {n:'o 2º Domingo da Quaresma',c:'Roxo',gl:0,pf:'Prefácio da Quaresma'},
  {n:'o 4º Domingo da Quaresma (Laetare)',c:'Rosa',alt:'Roxo',gl:0,pf:'Prefácio da Quaresma'},
  {n:'o Domingo de Ramos e da Paixão do Senhor',c:'Vermelho',gl:0,pf:'Prefácio do Domingo de Ramos'},
- {n:'o Domingo de Páscoa',c:'Branco',gl:1,pf:'Prefácio da Páscoa'},
- {n:'o Domingo de Pentecostes',c:'Vermelho',gl:1,pf:'Prefácio de Pentecostes'},
+ {n:'o Domingo de Páscoa',al:1,c:'Branco',gl:1,pf:'Prefácio da Páscoa'},
+ {n:'o Domingo de Pentecostes',al:1,c:'Vermelho',gl:1,pf:'Prefácio de Pentecostes'},
  {n:'o Natal do Senhor',c:'Branco',gl:1,pf:'Prefácio do Natal'},
  {n:'a Solenidade de Cristo Rei',c:'Branco',gl:1,pf:'Prefácio de Cristo Rei'}];
 const CORES=['Verde','Roxo','Rosa','Vermelho','Branco'],FEM={Verde:'verde',Roxo:'roxa',Rosa:'rosa',Vermelho:'vermelha',Branco:'branca'};
@@ -236,6 +239,7 @@ function build(){
  {mini:'cred',ph:'Credência',at:'sac',pos:'stand',...(M?{mc:1}:{}),note:'IGMR 118: na credência ficam o cálice, o corporal, o sanguíneo, a pala, a patena e as píxides, as galhetas e o necessário para lavar as mãos.'},
  ...(M?[mc({ph:'Procissão de entrada',at:'sac',rub:'Como você organiza a procissão de entrada?',o:INX?['Turiferário, cruz entre dois ceroferários, leitor e, por último, o padre','Padre à frente, depois a cruz e as velas','Cruz, padre, ceroferários e turiferário no fim']:['Cruz entre dois ceroferários, leitor e, por último, o padre','Padre à frente, depois a cruz e as velas','Ceroferários à frente e a cruz atrás do padre'],note:'IGMR 120: à frente vai o turiferário com o turíbulo fumegante; depois os ministros com velas acesas e, entre eles, o acólito com a cruz; depois o leitor; por fim, o sacerdote.'})]:[]),
  {ph:'Procissão de entrada',proc:1,rub:'Começa o canto de entrada e o povo se levanta. Acompanhe a procissão até o altar…',o:[],pos:'stand'},
+ {mini:'order',ph:'Chegada ao altar',at:'frente',g:'joined',pos:'stand',rub:'A procissão chegou ao presbitério, onde está o tabernáculo.',order:{label:'rev',msg:'Toque nos gestos na ordem certa:',items:['Genuflectir diante do tabernáculo','Subir ao altar e beijá-lo'],dist:[['Beijar a credência','A credência não se beija: o beijo é para o altar'],['Abençoar o povo','A bênção é no fim da Missa']],acts:['genu','kiss']},note:'IGMR 274 e 49: com o tabernáculo no presbitério, genuflecte-se ao chegar ao altar; depois o sacerdote o venera com um beijo.'},
  ...(cfg.inc==='1'?[{ph:'Incensação',at:'frente',rub:'O turiferário traz o turíbulo. Depois de beijar o altar:',o:['Pôr e abençoar o incenso, incensar a cruz e o altar','Incensar o povo primeiro','Ir direto para a cadeira'],say:false,pa:'incAltar',paDur:7,g:'joined',pos:'stand'}]:[]),
  {ph:'Ritos iniciais',at:'cadeira',psit:0,sign:1,rub:'Depois de beijar o altar, você está na cadeira. Comece:',o:['Em nome do Pai e do Filho e do Espírito Santo.','Ide em paz, e o Senhor vos acompanhe.','Corações ao alto.'],r:'Amém.',g:'sign',pos:'stand'},
  {ph:'Ritos iniciais',pose:1,rub:'Saúde o povo:',o:['O Senhor esteja convosco.','Eis o mistério da fé!','Orai, irmãos e irmãs…'],r:'Ele está no meio de nós.',g:'orans',pos:'stand'},
@@ -253,7 +257,8 @@ function build(){
  {ph:'Profissão de fé',at:'cadeira',rub:'Domingo: de volta à cadeira, todos se levantam.',o:['Professar o Credo com o povo','Rezar o Pai-Nosso','Entoar o Santo'],say:false,r:'Creio em Deus Pai todo-poderoso…',g:'joined',pos:'stand'},
  {ph:'Oração universal',rub:'Conduza as preces da comunidade:',o:['Introduzir as preces e concluí-las com uma oração','Dar a bênção final','Começar o ofertório em silêncio'],say:false,r:'Senhor, escutai a nossa prece.',g:'joined',pos:'stand'},
  {ph:'Preparação das oferendas',at:'altar',rub:'Já no altar, tome a patena com o pão, um pouco elevada:',o:['Bendito sejais, Senhor, Deus do universo, pelo pão que recebemos de vossa bondade…','Isto é o meu Corpo…','O Corpo de Cristo.'],r:'Bendito seja Deus para sempre!',g:'offer',pos:'sit'},
- {ph:'Preparação das oferendas',rub:'Depois de pôr o vinho e um pouco de água no cálice, eleve-o um pouco sobre o altar:',o:['Bendito sejais, Senhor, Deus do universo, pelo vinho que recebemos de vossa bondade…','Este é o cálice do meu Sangue…','O Sangue de Cristo.'],r:'Bendito seja Deus para sempre!',g:'holdChalice',pos:'sit'},
+ {mini:'water',ph:'Preparação das oferendas',g:'holdChalice',pos:'sit',note:'IGMR 142: o sacerdote põe vinho e um pouco de água no cálice, rezando em silêncio.'},
+ {ph:'Preparação das oferendas',rub:'Agora, eleve o cálice um pouco sobre o altar:',o:['Bendito sejais, Senhor, Deus do universo, pelo vinho que recebemos de vossa bondade…','Este é o cálice do meu Sangue…','O Sangue de Cristo.'],r:'Bendito seja Deus para sempre!',g:'holdChalice',pos:'sit'},
  ...(cfg.inc==='1'?[{ph:'Preparação das oferendas',rub:'O turiferário se aproxima. Depois de pôr o incenso:',o:['Incensar as oferendas, a cruz e o altar','Incensar só o povo','Passar direto ao lavabo'],say:false,pa:'incAltar',paDur:10.5,g:'joined',pos:'sit',note:'Em seguida, o turiferário incensa você e o povo.'}]:[]),
  ...(M?[mc({ph:'Preparação das oferendas',mcAct:'Indica aos coroinhas: jarra, bacia e manustérgio',rub:'O padre terminou de preparar as oferendas. O que você indica?',o:['Coroinhas com jarra, bacia e manustérgio para o lavabo','Turiferário para incensar o povo de novo','Sineta para a consagração'],g:'joined',pos:'sit',note:'IGMR 145: o sacerdote lava as mãos ao lado do altar.'})]:[]),
  {ph:'Preparação das oferendas',at:'lav',pa:'lav',rub:'Vá ao lado do altar. Os coroinhas trazem a jarra e a bacia.',o:['Lavar as mãos, rezando em silêncio','Abençoar a assembleia','Ir para a cadeira'],say:false,g:'joined',pos:'sit'},
@@ -279,17 +284,19 @@ function build(){
  {ph:'Doxologia final',ep:1,face:'altar',rub:'Elevando a patena e o cálice:',o:[T('Per ipsum, et cum ipso, et in ipso, est tibi Deo Patri omnipotenti, in unitate Spiritus Sancti, omnis honor et gloria per omnia saecula saeculorum.','Por Cristo, com Cristo, e em Cristo, a vós, Deus Pai todo-poderoso, na unidade do Espírito Santo, toda a honra e toda a glória, por todos os séculos dos séculos.'),T('Dominus vobiscum.','O Senhor esteja convosco.'),T('Agnus Dei…','Cordeiro de Deus…')],r:T('Amen.','Amém.'),g:'elevBoth',pos:'stand'},
  {ph:'Rito da Comunhão',face:'altar',rub:'De mãos juntas, introduza a Oração do Senhor:',o:['Obedientes à palavra do Salvador e formados por seu divino ensinamento, ousamos dizer:','Orai, irmãos e irmãs…','Irmãos e irmãs, reconheçamos as nossas culpas…'],r:'Pai nosso, que estais nos céus…',g:'orans',pos:'stand'},
  {ph:'Rito da paz',face:'povo',rub:'Abrindo e unindo as mãos:',o:['A paz do Senhor esteja sempre convosco.','O Senhor esteja convosco.','Ide em paz.'],r:'O amor de Cristo nos uniu.',g:'orans',pos:'stand'},
- {ph:'Fração do pão',face:'altar',rub:'Enquanto se canta o Cordeiro de Deus:',o:['Partir a hóstia sobre a patena','Elevar o cálice','Voltar à cadeira'],say:false,r:'Cordeiro de Deus, que tirais o pecado do mundo…',g:'fraction',pos:'stand'},
- {ph:'Comunhão',face:'povo',rub:'Mostrando a hóstia ao povo:',o:['Felizes os convidados para a Ceia do Senhor. Eis o Cordeiro de Deus, que tira o pecado do mundo.','Eis o mistério da fé!','Palavra da Salvação.'],r:'Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo.',g:'elevHost',pos:'stand'},
+ {ph:'Fração do pão',face:'altar',rub:'Enquanto se canta o Cordeiro de Deus:',o:['Partir a hóstia sobre a patena','Elevar o cálice','Voltar à cadeira'],say:false,frac:1,r:'Cordeiro de Deus, que tirais o pecado do mundo…',g:'fraction',pos:'stand'},
+ {ph:'Comunhão',face:'povo',rub:'Voltado para o povo:',o:['Felizes os convidados para a Ceia do Senhor. Eis o Cordeiro de Deus, que tira o pecado do mundo.','Eis o mistério da fé!','Palavra da Salvação.'],r:'Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo.',g:'holdHost',gest:{q:'Como você mostra a hóstia ao povo?',o:['Um pouco elevada, sobre a patena','Bem alto, acima da cabeça, como na consagração','Na palma da mão, sem patena nem cálice'],g:'ecce',w:'IGMR 157: a hóstia fica um pouco elevada sobre a patena ou sobre o cálice.'},pos:'stand'},
  {read:1,silent:1,ph:'Comunhão do sacerdote',face:'altar',rub:'Em silêncio, você comunga o Corpo e o Sangue de Cristo.',o:[''],g:'consume',g2:'drink',pos:'stand'},
  {ph:'Comunhão',at:'frente',face:'povo',rub:'Desça para dar a comunhão. A cada fiel, você diz:',o:['O Corpo de Cristo.','Isto é o meu Corpo.','Ide em paz.'],r:'Amém.',g:'holdHost',pos:'stand'},
  {mini:'comm',ph:'Comunhão',at:'frente',g:'holdHost',pos:'stand',note:'Redemptionis Sacramentum 92: quem recebe a comunhão na mão deve comungar diante do ministro.'},
  ...(M?[mc({ph:'Comunhão',mcAct:'Leva a água e o sanguíneo',rub:'Todos comungaram. O que você providencia?',o:['A galheta com água e o sanguíneo para a purificação','Tocar a sineta','Trazer o turíbulo'],g:'joined',pos:'sit',note:'IGMR 163 e 279: os vasos sagrados são purificados no altar ou na credência.'})]:[]),
- {ph:'Purificação',at:'altar',rub:'Todos comungaram. E agora?',o:['Purificar a patena e o cálice e levá-los à credência','Deixar tudo sobre o altar até o fim da Missa','Abençoar o povo com o cálice'],say:false,clear:1,g:'joined',pos:'sit'},
+ {ph:'Purificação',at:'altar',rub:'Todos comungaram. E agora?',o:['Purificar a patena e o cálice e levá-los à credência','Deixar tudo sobre o altar até o fim da Missa','Abençoar o povo com o cálice'],say:false,clear:1,order:{label:'purif',msg:'Agora, passo a passo, na ordem:',items:['Levar ao tabernáculo as hóstias que sobraram','Recolher os fragmentos da patena no cálice','Pôr água no cálice e consumi-la','Enxugar o cálice com o sanguíneo'],dist:[['Deixar as hóstias que sobraram na credência','As hóstias consagradas que sobram vão para o tabernáculo'],['Jogar a água da purificação no chão','A água da purificação é consumida pelo sacerdote']]},note:'IGMR 163 e 279: o que sobra vai ao tabernáculo; os fragmentos são recolhidos no cálice, que se purifica com água e se enxuga com o sanguíneo.',g:'joined',pos:'sit'},
  ...(M?[mc({ph:'Depois da comunhão',mcAct:'Leva o Missal até a cadeira',rub:'O padre vai à cadeira para a oração depois da comunhão. O que você providencia?',o:['Levar o Missal até a cadeira e segurá-lo para o padre','Deixar o Missal no altar','Levar o Lecionário'],g:'joined',pos:'sit',note:'IGMR 165: a oração depois da comunhão é dita da cadeira ou do altar.'})]:[]),
  {ph:'Depois da comunhão',at:'cadeira',holdBook:1,pose:1,rub:'De volta à cadeira, após um momento de silêncio, de pé:',o:['Oremos. (oração depois da comunhão)','Corações ao alto.','Em nome do Pai…'],r:'Amém.',g:'orans',pos:'stand'},
  {ph:'Ritos finais',face:'povo',sign:1,rub:'Abençoe o povo:',o:['O Senhor esteja convosco. — Abençoe-vos Deus todo-poderoso, Pai e Filho e Espírito Santo.','Em nome do Pai e do Filho e do Espírito Santo.','Por Cristo, com Cristo…'],r:'Amém.',g:'sign',pos:'stand'},
- {ph:'Ritos finais',face:'povo',rub:'Despeça a assembleia:',o:['Ide em paz, e o Senhor vos acompanhe.','Oremos.','O Senhor esteja convosco.'],r:'Graças a Deus.',g:'joined',pos:'stand'},
+ (Dy.al?{ph:'Ritos finais',face:'povo',rub:'Hoje é '+Dy.n+'. Despeça a assembleia:',o:['Ide em paz, e o Senhor vos acompanhe, aleluia, aleluia.','Ide em paz, e o Senhor vos acompanhe.','Oremos.'],r:'Graças a Deus, aleluia, aleluia.',g:'joined',pos:'stand',note:'No domingo de Páscoa (e em sua oitava) e em Pentecostes, a despedida leva o duplo aleluia.'}
+  :{ph:'Ritos finais',face:'povo',rub:'Hoje é '+Dy.n+'. Despeça a assembleia (há mais de uma fórmula certa):',o:['Ide em paz, e o Senhor vos acompanhe.','Ide anunciar o Evangelho do Senhor.','Ide em paz, glorificando o Senhor com vossa vida.','Ide em paz, e o Senhor vos acompanhe, aleluia, aleluia.','Oremos.'],ok:[0,1,2],r:'Graças a Deus.',g:'joined',pos:'stand',note:'O Missal traz várias fórmulas de despedida. O duplo aleluia fica reservado à oitava da Páscoa e a Pentecostes.'}),
+ {mini:'order',ph:'Saída',at:'altar',face:'povo',g:'joined',pos:'stand',rub:'Antes de deixar o presbitério:',order:{label:'rev',msg:'Toque nos gestos na ordem certa:',items:['Beijar o altar','Genuflectir diante do tabernáculo','Sair em procissão'],dist:[['Aspergir o altar com água benta','Isso não faz parte dos ritos finais'],['Apagar as velas do altar','As velas se apagam depois, sem o padre']],acts:['kiss','genu',null]},note:'IGMR 90 e 274: o sacerdote venera o altar com um beijo, faz a reverência (genuflexão, se houver tabernáculo no presbitério) e se retira.'},
  ...(M?[mc({ph:'Saída',mcAct:'Organiza a reverência e a procissão de saída',rub:'Depois do "Ide em paz". O que você organiza?',o:['A reverência ao altar e a saída em procissão','Desmontar o altar com o povo ainda na igreja','Apagar as velas antes de o padre beijar o altar'],g:'joined',pos:'stand',note:'IGMR 169: o sacerdote venera o altar com o beijo, faz a reverência com os ministros e se retira.'})]:[]),
  ];
  {const EVS=[
@@ -298,7 +305,7 @@ function build(){
   {k:'bebe',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'Durante a homilia, um bebê começa a chorar alto.',o:['Seguir com serenidade, sem constranger a família','Pedir que a família saia da igreja','Parar e esperar o choro acabar'],ev:'(um bebê chora: buááá!)'},
   {k:'micro',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'No meio da homilia, o microfone falha.',o:['Seguir falando mais alto e mais devagar','Encerrar a homilia ali mesmo','Esperar alguém consertar com todos parados'],ep:'(o microfone chia e para)'},
   {k:'cel',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'Um celular toca alto durante a homilia.',o:['Seguir com serenidade','Fazer uma longa piada sobre o celular','Parar e pedir que a pessoa saia'],ev:'(trim-trim!)'},
-  {k:'galheta',w:x=>/pelo vinho/.test((x.o&&x.o[0])||''),rub:'Na hora de preparar o cálice, a galheta de água não está ali.',o:['Pedir discretamente que tragam a galheta de água','Seguir só com o vinho','Usar a água benta da pia da entrada'],note:'Ao vinho se acrescenta um pouco de água (IGMR 142); quem serve traz a galheta sem interromper.'}];
+  {k:'galheta',w:x=>x.mini==='water',rub:'Na hora de preparar o cálice, a galheta de água não está ali.',o:['Pedir discretamente que tragam a galheta de água','Seguir só com o vinho','Usar a água benta da pia da entrada'],note:'Ao vinho se acrescenta um pouco de água (IGMR 142); quem serve traz a galheta sem interromper.'}];
   const n=({treino:1,normal:2,exig:3})[cfg.dif]||2,pickE=[];let hUsed=false;
   for(const e of EVS.sort(()=>Math.random()-.5)){if(pickE.length>=n)break;if(e.g==='h'){if(hUsed)continue;hUsed=true;}pickE.push(e);}
   for(const e of pickE){const k=S.findIndex(e.w);if(k<0)continue;S.splice(k+(e.a?1:0),0,{ev:1,ph:'Imprevisto',rub:e.rub,o:e.o,say:false,note:e.note||'',fx:e.fx,evv:e.ev,evp:e.ep,g:S[k].g});}}
@@ -377,7 +384,7 @@ function choose(b){
  if(s.vestir)st.vestColor=s.o[kk];if(s.clear)setTimeout(()=>st.gifts=false,500);if(s.sitOk)st.psit=true;
  if(!s.mc)lastSay=s.act?`<i>(${esc(s.act)})</i>`:s.vestir?`<i>(Separa a casula ${esc(FEM[s.o[kk]])})</i>`:s.say===false?`<i>(${esc(s.o[kk])})</i>`:esc(s.o[kk]);if(!s.mc)say(pb,lastSay);if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),450);
  out.innerHTML='';const fin=()=>okBtn(out,s);
- if(s.sign)signPad(out,fin);else if(s.pose)posePick(out,s,fin);else if((s.pa==='incAltar'||s.pa==='incBook')&&INC())thurGame(out,s,fin);else fin();
+ if(s.sign)signPad(out,fin);else if(s.pose)posePick(out,s,fin);else if((s.pa==='incAltar'||s.pa==='incBook')&&INC())thurGame(out,s,fin);else if(s.frac)fracPad(out,s,fin);else if(s.gest)pickGest(out,s.gest,fin);else if(s.order)orderGame(out,s.order,()=>fin());else fin();
 }
 function miss(b,cross){const cs=st.steps[st.i];if(cs&&cs.ev)st.F.ev=(st.F.ev||0)+1;if(cross&&DIF()==='treino'&&cs&&cs.o){const h=panel.querySelector('#opts .opt[data-k="'+((cs.ok||[0])[0])+'"]');if(h)h.classList.add('hint');}if(cs&&cs.mc&&cross){st.mistM++;st.pausas++;say(pb,'<i>(o padre fica esperando…)</i>');}
 sfx('bad');st.mist++;st.streak=0;st.first=false;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');if(cross){b.classList.add('bad');b.disabled=true;}}
@@ -399,9 +406,9 @@ function posePick(out,s,fin){const box=document.createElement('div');box.classNa
  out.appendChild(box);
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.p===s.g){st.g=s.g;sfx('ok');award(30);box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('good');fin();}
   else{slip('gest');shake(b);b.classList.add('bad');b.disabled=true;if(DIF()==='treino')box.querySelector('[data-p="'+s.g+'"]').classList.add('hint');}});}
-function signPad(out,fin){const box=document.createElement('div');box.className='mini';
- box.innerHTML='<p class="rub msg">Trace o sinal da cruz: primeiro de cima para baixo, depois de um lado ao outro.</p><canvas class="pad" width="200" height="200" aria-label="Área para traçar o sinal da cruz"></canvas>';
- out.appendChild(box);const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg');let strokes=[],cur=null,stage=0;
+function signPad(out,fin,o={}){const box=document.createElement('div');box.className='mini';
+ box.innerHTML='<p class="rub msg">'+esc(o.msg||'Trace o sinal da cruz: primeiro de cima para baixo, depois de um lado ao outro.')+'</p><canvas class="pad" width="200" height="200" aria-label="Área para traçar o sinal da cruz"></canvas>';
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg');let strokes=[],cur=null,stage=0;
  const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);if(DIF()==='treino'){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=10;g.beginPath();g.moveTo(100,25);g.lineTo(100,175);g.moveTo(30,85);g.lineTo(170,85);g.stroke();g.setLineDash([]);}
   g.strokeStyle='#ffd84a';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';for(const z of [...strokes,cur].filter(Boolean)){g.beginPath();z.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}};
  draw();const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200};};
@@ -410,16 +417,88 @@ function signPad(out,fin){const box=document.createElement('div');box.className=
  c.onpointerup=c.onpointercancel=()=>{if(!cur)return;const z=cur;cur=null;if(z.length<2){draw();return;}const a=z[0],b=z[z.length-1],dx=b.x-a.x,dy=b.y-a.y,min=Math.min(140,100/TOL());
   const vert=dy>min&&Math.abs(dx)<Math.abs(dy)*.6,hor=Math.abs(dx)>min&&Math.abs(dy)<Math.abs(dx)*.6;
   if(stage===0&&vert){strokes=[z];stage=1;sfx('turn');msg.textContent='Agora a linha de um lado ao outro.';draw();return;}
-  if(stage===1&&hor){strokes.push(z);stage=2;draw();st.g='sign';sfx('ok');award(50);msg.textContent='✓ Sinal da cruz traçado.';fin();return;}
-  slip('gest');msg.textContent=stage===0?'Comece pela linha vertical, de cima para baixo, bem comprida.':'Falta a linha horizontal, de um lado ao outro.';draw();};}
-function thurGame(out,s,fin){const N=3,box=document.createElement('div');box.className='mini';st.F.thurUsed=1;
- box.innerHTML='<p class="rub">Balance o turíbulo: toque em Ducto quando ele chegar à frente, na faixa dourada. <b class="cnt">0/'+N+'</b></p><div class="swing"><i class="zone"></i><i class="ball"></i></div><button class="btn" id="duct">Ducto ▶</button>';
- out.appendChild(box);const ball=box.querySelector('.ball'),cnt=box.querySelector('.cnt'),btn=box.querySelector('#duct'),zw=Math.min(.34,.17*TOL());box.querySelector('.zone').style.width=(zw*100)+'%';
- let hits=0,raf,dead=0;const t0=performance.now(),per=DIF()==='exig'?1050:1300,pos=()=>.5-.5*Math.cos(((performance.now()-t0)%per)/per*2*Math.PI);
- const loop=()=>{ball.style.left=(pos()*100)+'%';raf=requestAnimationFrame(loop);};loop();cleanup.push(()=>cancelAnimationFrame(raf));btn.focus({preventScroll:true});
- btn.onclick=()=>{const now=performance.now();if(now<dead||hits>=N)return;dead=now+250;
-  if(pos()>1-zw){hits++;cnt.textContent=hits+'/'+N;sfx('turn');award(30);ball.classList.add('hit');setTimeout(()=>ball.classList.remove('hit'),200);if(hits>=N){cancelAnimationFrame(raf);btn.disabled=true;fin();}}
-  else{slip('thur');ball.classList.add('miss');setTimeout(()=>ball.classList.remove('miss'),250);}};}
+  if(stage===1&&hor){strokes.push(z);stage=2;draw();if(!o.noG)st.g='sign';sfx('ok');award(50);msg.textContent=o.done||'✓ Sinal da cruz traçado.';fin();return;}
+  slip(o.noG?'thur':'gest');msg.textContent=stage===0?'Comece pela linha vertical, de cima para baixo, bem comprida.':'Falta a linha horizontal, de um lado ao outro.';draw();};}
+function ductos(out,label,fin){const box=document.createElement('div');box.className='mini';const GAP=Math.round(520*Math.max(1,TOL()*.9));
+ box.innerHTML=`<p class="rub msg">${esc(label)}</p><p class="ducts" aria-live="polite"></p><div class="row"><button class="btn" id="dswing">Balançar</button><button class="btn" id="dok">Pronto</button></div>`+(DIF()==='treino'?'<p class="note">Dois toques rápidos fazem um ducto duplo. Faça uma pausa entre um ducto e outro.</p>':'');
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const dv=box.querySelector('.ducts'),msg=box.querySelector('.msg'),sw=box.querySelector('#dswing'),okb=box.querySelector('#dok');let taps=[];
+ const groups=()=>{const g=[];taps.forEach((t,i)=>{if(!i||t-taps[i-1]>GAP)g.push(1);else g[g.length-1]++;});return g;};
+ const draw=()=>{dv.textContent=groups().map(n=>'●'.repeat(n)).join('   ')||'·';};draw();sw.focus({preventScroll:true});
+ sw.onclick=()=>{taps.push(performance.now());sfx('turn');draw();};
+ okb.onclick=()=>{const g=groups();if(g.length===3&&g.every(n=>n===2)){sfx('ok');award(60);sw.disabled=okb.disabled=true;msg.textContent='✓ Três ductos duplos.';fin();return;}
+  slip('thur');msg.textContent=(g.some(n=>n!==2)?'Cada ducto duplo são dois balanços seguidos; ':'')+(g.length!==3?'são três ductos, não '+g.length+'. ':'')+'Comece de novo.';taps=[];draw();};}
+function circleAltar(out,fin){const box=document.createElement('div');box.className='mini';
+ box.innerHTML='<p class="rub msg">Agora o altar: arraste o dedo dando a volta inteira ao redor dele, incensando enquanto anda.</p><canvas class="pad" width="200" height="200" aria-label="Altar visto de cima: dê a volta ao redor dele"></canvas>';
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),A={x:62,y:78,w:76,h:44},need=2*Math.PI*(DIF()==='treino'?.8:.92);
+ let cur=null,tot=0,prev=0,crossed=false,done=false;
+ const inA=p=>p.x>A.x-4&&p.x<A.x+A.w+4&&p.y>A.y-4&&p.y<A.y+A.h+4,ang=p=>Math.atan2(p.y-100,p.x-100);
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);g.fillStyle='#3a2c22';g.fillRect(10,10,180,180);
+  if(DIF()==='treino'){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=8;g.beginPath();g.ellipse(100,100,72,58,0,0,7);g.stroke();g.setLineDash([]);}
+  g.fillStyle='#f3efe6';g.fillRect(A.x,A.y,A.w,A.h);g.strokeStyle='#d9b448';g.lineWidth=2;g.strokeRect(A.x+4,A.y+4,A.w-8,A.h-8);
+  g.fillStyle='#d9b448';g.fillRect(97,A.y+8,6,22);g.fillRect(90,A.y+14,20,5);for(const x of [A.x+10,A.x+A.w-14])g.fillRect(x,A.y+6,4,4);
+  g.fillStyle='#c8bfae';g.font='9px monospace';g.fillText('povo',88,190);
+  if(cur){g.strokeStyle='#ffd84a';g.lineWidth=7;g.lineCap='round';g.lineJoin='round';g.beginPath();cur.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}};
+ draw();const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200};};
+ c.onpointerdown=e=>{if(done)return;e.preventDefault();const p=pos(e);if(inA(p))return;try{c.setPointerCapture(e.pointerId);}catch(_){}cur=[p];tot=0;prev=ang(p);crossed=false;draw();};
+ c.onpointermove=e=>{if(!cur)return;const p=pos(e);if(inA(p))crossed=true;let d=ang(p)-prev;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;tot+=d;prev=ang(p);cur.push(p);draw();};
+ c.onpointerup=c.onpointercancel=()=>{if(!cur)return;cur=null;
+  if(crossed){slip('thur');msg.textContent='Não se passa por cima do altar: dê a volta por fora dele.';draw();return;}
+  if(Math.abs(tot)>=need){done=true;sfx('ok');award(80);msg.textContent='✓ Altar incensado, de ponta a ponta.';draw();fin();return;}
+  msg.textContent='Ainda não deu a volta inteira. Recomece e circule todo o altar.';draw();};}
+function thurGame(out,s,fin){st.F.thurUsed=1;const seq=[];
+ if(s.pa==='incBook')seq.push(f=>ductos(out,'Incense o livro dos Evangelhos: três ductos duplos.',f));
+ else{if((s.paDur||7)>7)seq.push(f=>signPad(out,f,{msg:'Primeiro as oferendas: com o turíbulo, trace uma cruz sobre o pão e o vinho.',done:'✓ Oferendas incensadas.',noG:1}));
+  seq.push(f=>ductos(out,'Agora a cruz do altar: três ductos duplos.',f));seq.push(f=>circleAltar(out,f));}
+ let k=0;const nx=()=>{out.querySelectorAll('.mini').forEach(x=>x.remove());if(k<seq.length)seq[k++](nx);else{out.insertAdjacentHTML('beforeend','<p class="done">✓ Incensação feita.</p>');fin();}};nx();}
+function orderGame(out,o,fin){const box=document.createElement('div');box.className='mini';
+ const cards=[...o.items.map((n,i)=>({n,i})),...(o.dist||[]).map(([n,w])=>({n,i:-1,w}))].sort(()=>Math.random()-.5);let k=0,errs=0;
+ box.innerHTML=`<p class="rub">${esc(o.msg||'Toque na ordem certa:')}</p><div class="olist">${cards.map((c,n)=>`<button class="opt" data-n="${n}"><b>${n+1}</b><span>${esc(c.n)}</span></button>`).join('')}</div><p class="warn ow" hidden></p>`;
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const w=box.querySelector('.ow'),bs=[...box.querySelectorAll('.opt')];
+ const hint=()=>{if(DIF()==='treino')bs.forEach(b=>b.classList.toggle('hint',cards[+b.dataset.n].i===k));};
+ bs.forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.n];
+  if(c.i===k){b.disabled=true;b.classList.remove('hint');b.classList.add('good');b.querySelector('b').textContent='✓';sfx('ok');award(20);w.hidden=true;const a=o.acts&&o.acts[k];
+   if(a==='genu')st.genu=performance.now();if(a==='kiss'){const g0=st.g;st.g='kiss';setTimeout(()=>{if(st.g==='kiss')st.g=g0==='kiss'?'joined':g0;},1300);}
+   k++;if(k===o.items.length){bs.forEach(x=>x.disabled=true);fin(errs);}}
+  else{errs++;slip(o.label||'gest');shake(b);w.hidden=false;w.textContent=c.i<0?c.w+'.':'Ainda não: falta um passo antes desse.';if(c.i<0){b.disabled=true;b.classList.add('bad');}hint();}});}
+function orderMini(s,box){if(s.face&&st.at==='altar')st.facing=s.face;st.g=s.g||'joined';
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span>${esc(s.rub)}</p><div id="out" aria-live="polite"></div>`;const out=box.querySelector('#out');
+ orderGame(out,s.order,errs=>{panel.classList.add('answered');okBtn(out,s,errs?'Feito.':'✓ Na ordem certa!');});}
+function waterGame(s,box){let amt=0,held=false,done=false,raf,last=performance.now();const hi=Math.min(.3,.16*TOL());st.g='holdChalice';
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">O vinho já está no cálice. Segure o botão para pôr só um pouco de água, algumas gotas.</span></p><div class="meter water"><i class="tz" style="left:2%;width:${((hi-.02)*100).toFixed(1)}%"></i><i class="fl"></i></div><div class="row"><button class="btn hold" id="pour">Segure: galheta de água</button></div><div id="out" aria-live="polite"></div>`;
+ const pour=box.querySelector('#pour'),fl=box.querySelector('.fl'),msg=box.querySelector('.msg'),out=box.querySelector('#out');pour.focus({preventScroll:true});
+ const end=()=>{if(done||!held)return;held=false;if(amt<.02)return;done=true;pour.disabled=true;cancelAnimationFrame(raf);
+  lastSay='<i>(Pelo mistério desta água e deste vinho possamos participar da divindade do vosso Filho, que se dignou assumir a nossa humanidade.)</i>';say(pb,lastSay);
+  if(amt>hi){slip('agua');msg.textContent='Água demais: ao vinho se junta só um pouco de água.';}else{award(80);sfx('ok');msg.textContent='✓ Só algumas gotas, como pede o rito.';}
+  panel.classList.add('answered');okBtn(out,s,amt>hi?'Cálice preparado.':'✓ Cálice preparado!');};
+ pour.onpointerdown=e=>{if(done)return;e.preventDefault();held=true;sfx('turn');};pour.onpointerup=pour.onpointerleave=pour.onpointercancel=end;pour.oncontextmenu=e=>e.preventDefault();
+ pour.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat&&!done)held=true;}};pour.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();end();}};
+ const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(held)amt=Math.min(1,amt+dt*.3);fl.style.width=(amt*100)+'%';if(amt>=1)end();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));}
+function fracPad(out,s,fin){const box=document.createElement('div');box.className='mini';
+ box.innerHTML='<p class="rub msg">Parta a hóstia: arraste uma linha de cima para baixo, pelo meio dela.</p><canvas class="pad" width="200" height="200" aria-label="Hóstia sobre a patena e o cálice"></canvas>';
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),H={x:78,y:92,r:48},CH={x:160,y:150};let stage=0,cur=null,frag={x:78,y:150},drag=false;
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);g.fillStyle='#d9b448';g.beginPath();g.ellipse(H.x,H.y+6,62,56,0,0,7);g.fill();g.fillStyle='#b8902e';g.beginPath();g.ellipse(H.x,H.y+6,54,48,0,0,7);g.fill();
+  g.fillStyle='#d9b448';g.fillRect(CH.x-3,CH.y,6,26);g.fillRect(CH.x-14,CH.y+24,28,6);g.beginPath();g.moveTo(CH.x-20,CH.y-22);g.quadraticCurveTo(CH.x,CH.y+12,CH.x+20,CH.y-22);g.closePath();g.fill();g.fillStyle='#7c0a14';g.fillRect(CH.x-17,CH.y-22,34,5);
+  g.fillStyle='#fffaf0';if(stage===0){g.beginPath();g.arc(H.x,H.y,H.r,0,7);g.fill();g.strokeStyle='#e6dcc4';g.lineWidth=2;g.beginPath();g.moveTo(H.x,H.y-30);g.lineTo(H.x,H.y+30);g.moveTo(H.x-22,H.y-8);g.lineTo(H.x+22,H.y-8);g.stroke();}
+  else{for(const sd of [-1,1]){g.beginPath();g.arc(H.x+sd*5,H.y,H.r,sd<0?Math.PI/2:-Math.PI/2,sd<0?Math.PI*1.5:Math.PI/2);g.closePath();g.fill();}
+   if(stage===1){g.beginPath();g.arc(frag.x,frag.y,7,0,7);g.fill();if(DIF()==='treino'){g.strokeStyle='#ffffff55';g.setLineDash([5,5]);g.beginPath();g.moveTo(frag.x,frag.y);g.lineTo(CH.x,CH.y-18);g.stroke();g.setLineDash([]);}}}
+  if(DIF()==='treino'&&stage===0){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=8;g.beginPath();g.moveTo(H.x,H.y-60);g.lineTo(H.x,H.y+60);g.stroke();g.setLineDash([]);}
+  if(cur){g.strokeStyle='#ffd84a';g.lineWidth=6;g.lineCap='round';g.beginPath();cur.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}};
+ draw();const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200};};
+ c.onpointerdown=e=>{e.preventDefault();const p=pos(e);try{c.setPointerCapture(e.pointerId);}catch(_){}
+  if(stage===0)cur=[p];else if(stage===1&&Math.hypot(p.x-frag.x,p.y-frag.y)<22)drag=true;draw();};
+ c.onpointermove=e=>{const p=pos(e);if(cur){cur.push(p);draw();}else if(drag){frag=p;draw();}};
+ c.onpointerup=c.onpointercancel=()=>{
+  if(cur){const z=cur;cur=null;const a=z[0],b=z[z.length-1],thr=z.some(p=>Math.abs(p.x-H.x)<16&&Math.abs(p.y-H.y)<14);
+   if(b.y-a.y>60/TOL()&&Math.abs(b.x-a.x)<45*TOL()&&thr){stage=1;sfx('turn');st.g='fraction';msg.textContent='Agora arraste a pequena partícula para dentro do cálice.';}
+   else{slip('frac');msg.textContent='Passe pelo meio da hóstia, de cima para baixo.';}draw();return;}
+  if(drag){drag=false;if(Math.hypot(frag.x-CH.x,frag.y-(CH.y-14))<26*TOL()){stage=2;sfx('ok');award(80);
+    lastSay='<i>(Esta união do Corpo e do Sangue de nosso Senhor Jesus Cristo, que vamos receber, nos sirva para a vida eterna.)</i>';say(pb,lastSay);msg.textContent='✓ Hóstia partida e partícula no cálice.';draw();fin();}
+   else{frag={x:78,y:150};msg.textContent='A partícula vai dentro do cálice. Tente de novo.';draw();}}};}
+function pickGest(out,o,fin){const box=document.createElement('div');box.className='mini';const opts=o.o.map((t,k)=>({t,k})).sort(()=>Math.random()-.5);
+ box.innerHTML=`<p class="rub">${esc(o.q)}</p><div class="olist">${opts.map((x,n)=>`<button class="opt" data-k="${x.k}"><b>${n+1}</b><span>${esc(x.t)}</span></button>`).join('')}</div><p class="warn ow" hidden></p>`;
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const w=box.querySelector('.ow');
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===0){st.g=o.g;sfx('ok');award(40);box.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');fin();}
+  else{slip('gest');shake(b);b.classList.add('bad');b.disabled=true;w.hidden=false;w.textContent=o.w||'Não é assim.';if(DIF()==='treino')box.querySelector('.opt[data-k="0"]').classList.add('hint');}});}
 const VEST=['Amito','Alva','Cíngulo','Estola','Casula'],VX=[['Sobrepeliz','A sobrepeliz é do coroinha e do cerimoniário'],['Capa pluvial','A capa pluvial não se usa para celebrar a Missa']];
 function vestGame(s,box){st.vestStage=0;let errs=0;const cards=[...VEST.map((n,i)=>({n,i})),...VX.map(([n,w])=>({n,i:-1,w}))].sort(()=>Math.random()-.5);
  box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span>Vista-se na ordem certa: toque nas vestes, uma por uma.</p><p class="vstat">Vestido até agora: <b>batina</b></p><div id="opts">${cards.map((c,n)=>`<button class="opt" data-i="${c.i}" data-n="${n}"><b>${n+1}</b><span>${esc(c.n)}</span></button>`).join('')}</div><div id="out"></div>`;
@@ -484,7 +563,7 @@ function person(c,walk){const kid=c.t==='crianca',z=kid?.62:.86,b=walk&&!reduce?
 function queueDraw(){const q=st.queue;if(!q)return;const k=reduce?1:.08;
  q.list.map((c,n)=>{if(c.gone)return null;let tx,ty;if(n<q.i){tx=n%2?660:300;ty=476;}else{tx=480;ty=452+(n-q.i)*34;}const d=Math.hypot(tx-c.x,ty-c.y);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;if(n<q.i&&d<4)c.gone=true;return{c,d};})
   .filter(Boolean).sort((a,b)=>a.c.y-b.c.y).forEach(({c,d})=>{if(c.y<600)person(c,d>3);});}
-const MINI={vest:vestGame,cred:credGame,elev:elevGame,comm:commGame};
+const MINI={vest:vestGame,cred:credGame,elev:elevGame,comm:commGame,order:orderMini,water:waterGame};
 function next(){clearMini();st.i++;if(st.i>=st.steps.length)end();else show();}
 function end(){
  clearMini();st.playing=false;st.g='sign';say(vb);
@@ -495,7 +574,7 @@ function end(){
  if(F.vestOk)add('paramentos');if(F.credOk)add('credencia');if((F.elevOk||0)>=2)add('elevacao');if(INC()&&F.thurUsed&&!F.thur)add('incenso');
  if(F.commOk)add('comunhao');if(F.evN&&!F.ev)add('sangue');if(cfg.mc==='1'&&!st.mistM)add('cerimoniario');if(SAVE.stats.cores.length>=5)add('ano');if(cfg.dif==='exig'&&st.mist<=3)add('exigente');
  persist();setTimeout(()=>toast(un),900);
- const AREAS={gest:'Gestos',vest:'Paramentação',cred:'Credência',elev:'Elevações',thur:'Turíbulo',comm:'Comunhão',ev:'Imprevistos',tempo:'Tempo esgotado'};
+ const AREAS={gest:'Gestos',vest:'Paramentação',cred:'Credência',elev:'Elevações',thur:'Turíbulo',agua:'Água no vinho',frac:'Fração do pão',purif:'Purificação',rev:'Reverências ao altar',comm:'Comunhão',ev:'Imprevistos',tempo:'Tempo esgotado'};
  const areas=Object.keys(AREAS).filter(k=>F[k]).map(k=>AREAS[k]+': '+F[k]).join(' · ');say(pb,cfg.lang==='la'?'Ite, missa est.':'Ide em paz.');hud();music();sfx('end');progE.style.width='100%';
  const r=st.mist===0?'Celebração impecável. O sacristão está impressionado.':st.mist<=4?'Bela celebração, com pequenos tropeços que ninguém notou.':st.mist<=10?'O povo acompanhou bem. Vale rever o Missal antes do próximo domingo.':'Celebração cheia de improvisos. Hora de uma visita ao cerimoniário!';
  panel.className='dlg wide';
@@ -565,7 +644,7 @@ function quant(g=cx){const im=g.getImageData(0,0,LW,LH),d=new Uint32Array(im.dat
  g.putImageData(im,0,0);}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const POS={frente:{x:480,y:404,s:1},lav:{x:598,y:406,s:1.02},sac:{x:400,y:412,s:1.05},cadeira:{x:165,y:398,s:.92},ambao:{x:796,y:380,s:.92},vp:{x:480,y:362,s:1},ao:{x:480,y:394,s:1}};
-const G={thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-44,-114],[44,-114]],extend:[[-16,-74],[16,-74]],elevHost:[[-6,-152],[6,-152]],elevChalice:[[-7,-148],[7,-148]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[30,-134]],fraction:[[-11,-96],[11,-96]]};
+const G={ecce:[[-7,-108],[7,-108]],thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-44,-114],[44,-114]],extend:[[-16,-74],[16,-74]],elevHost:[[-6,-152],[6,-152]],elevChalice:[[-7,-148],[7,-148]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[30,-134]],fraction:[[-11,-96],[11,-96]]};
 const P={x:165,y:398,s:.92,turn:0,h:[[-4,-82],[4,-82]]};
 const crowd=Array.from({length:14},(_,n)=>({row:n<7?0:1,x:(n%7)*140+(n<7?40:105)+(n*37%23),c:['#2a2230','#30262a','#262b33','#33282e'][n%4],lag:.04+(n*13%7)/120,off:22}));
 const OFF={stand:0,sit:22,kneel:34};
@@ -810,6 +889,7 @@ function priest(t){
   if(part==='sleeves')return;
   const m=[(P.h[0][0]+P.h[1][0])/2,(P.h[0][1]+P.h[1][1])/2];
   if(st.g==='elevHost'||st.g==='holdHost')host(m[0],m[1]-10);
+  if(st.g==='ecce'){paten(m[0],m[1]-3);host(m[0],m[1]-12,7);}
   if(st.g==='offer'){paten(m[0],m[1]-3);host(m[0],m[1]-7,6);}
   if(st.g==='fraction'){host(P.h[0][0]+2,m[1]-9,6);host(P.h[1][0]-2,m[1]-9,6);}
   if(st.g==='elevChalice'||st.g==='holdChalice')chalice(m[0],m[1]+4,1);
