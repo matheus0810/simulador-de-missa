@@ -74,6 +74,26 @@ kbd{font:inherit;opacity:.7}
 #talk{display:none;background:#0c0b18;border:4px solid var(--line);border-bottom:0;padding:6px 10px;font:17px/1.15 VT323,monospace;min-height:3.6em;max-height:26dvh;overflow:auto}
 #talk p{margin:2px 0}
 .game.home #talk{display:none}#talk b{font:9px/1 "Press Start 2P",monospace;color:var(--gold);margin-right:6px}#talk i{color:var(--soft)}
+/* minijogos */
+.mini{margin-top:6px}
+.pad{display:block;width:min(200px,58vw);aspect-ratio:1;touch-action:none;border:3px solid var(--line);background:#0c0b18;cursor:crosshair;margin:4px 0}
+.pose{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.swing{position:relative;height:28px;border:3px solid var(--line);background:#0c0b18;margin:6px 0}
+.swing .zone{position:absolute;right:0;top:0;bottom:0;background:#ffd84a55}
+.swing .ball{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--gold);border:2px solid #000}
+.swing .ball.hit{background:var(--green)}.swing .ball.miss{background:var(--red)}
+.meter{height:14px;border:3px solid var(--line);background:#0c0b18;margin:6px 0}.meter i{display:block;height:100%;width:0;background:var(--gold)}
+.hold{background:var(--gold);color:#000;user-select:none;-webkit-user-select:none;touch-action:none}
+.opt.hint{border-color:var(--gold)!important;box-shadow:inset 0 0 0 2px var(--gold)}
+.chk .opt[aria-pressed=true]{border-color:var(--gold);background:#ffd84a26}
+.opt.dim{opacity:.35}
+.timer{height:6px;background:#333;margin:0 0 6px}.timer i{display:block;height:100%;width:100%;background:var(--red)}
+.vstat{margin:0 0 6px;color:var(--soft)}
+.toast{position:absolute;z-index:6;top:12%;left:50%;transform:translateX(-50%);background:#16165a;border:3px solid var(--gold);box-shadow:4px 4px 0 #000;color:var(--gold);font:clamp(8px,1cqw,11px)/1.5 "Press Start 2P",monospace;padding:10px 14px;text-align:center;max-width:90%}
+.toast[hidden]{display:none}
+.link{background:none;border:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer;padding:0 4px;min-height:auto}
+.achl p{margin:2px 0}.achl .no{opacity:.45}.achl b{color:var(--gold)}
+.stats{color:var(--soft);margin:6px 0 0}
 @media(max-width:760px),(max-aspect-ratio:1/1),(max-height:520px){
  body{display:block}
  .game{width:100vw;height:100dvh;aspect-ratio:auto;display:flex;flex-direction:column}
@@ -110,6 +130,7 @@ kbd{font:inherit;opacity:.7}
   <button id="turn" hidden>Virar-se <kbd>V</kbd></button>
   <div id="talk" aria-live="polite"></div>
   <section class="dlg" id="panel" aria-live="polite"></section>
+  <div class="toast" id="toast" hidden></div>
 </main>
 <script>
 {
@@ -186,7 +207,14 @@ const DAYS=[
  {n:'o Natal do Senhor',c:'Branco',gl:1,pf:'Prefácio do Natal'},
  {n:'a Solenidade de Cristo Rei',c:'Branco',gl:1,pf:'Prefácio de Cristo Rei'}];
 const CORES=['Verde','Roxo','Rosa','Vermelho','Branco'],FEM={Verde:'verde',Roxo:'roxa',Rosa:'rosa',Vermelho:'vermelha',Branco:'branca'};
-const cfg={ep:2,lang:'pt',ori:'vp',vest:'got',inc:'1',mc:'1'};
+const cfg={ep:2,lang:'pt',ori:'vp',vest:'got',inc:'1',mc:'1',dif:'normal'};
+const CFGOK={ep:[1,2,3,4],lang:['la','pt'],ori:['ao','vp'],vest:['got','rom'],inc:['1','0'],mc:['1','0'],dif:['treino','normal','exig']};
+const ACH=[['primeira','Primeira Missa','Termine uma Missa.'],['perfeita','Missa impecável','Termine sem nenhum erro.'],['latim','Lingua Latina','Termine com a Liturgia Eucarística em latim.'],['canon','Cânon Romano','Termine com a Oração Eucarística I.'],['orientem','Ad orientem','Termine celebrando ad orientem.'],['paramentos','Bem paramentado','Vista-se na ordem certa sem errar.'],['credencia','Credência perfeita','Monte a credência sem erros.'],['elevacao','Elevação reverente','Faça as duas elevações sem pressa e com a sineta no tempo certo.'],['incenso','Mestre do incenso','Acerte todos os ductos numa Missa com incenso.'],['comunhao','Ministro atento','Acerte toda a fila da comunhão.'],['sangue','Sangue-frio','Resolva todos os imprevistos de primeira.'],['cerimoniario','Cerimoniário impecável','Termine o modo cerimoniário sem erros do cerimoniário.'],['ano','Ano litúrgico','Celebre com as cinco cores litúrgicas.'],['exigente','Exigente','Termine no modo Exigente com no máximo 3 erros.']];
+let SAVE={stats:{missas:0,best:0,cores:[]},ach:{},cfg:null};
+try{const v=JSON.parse(localStorage.getItem('missa8-save')||'null');if(v&&typeof v==='object'){SAVE.stats={...SAVE.stats,...(v.stats||{})};SAVE.ach={...(v.ach||{})};SAVE.cfg=v.cfg||null;}}catch(_){}
+if(!Array.isArray(SAVE.stats.cores))SAVE.stats.cores=[];
+if(SAVE.cfg&&typeof SAVE.cfg==='object')for(const k in CFGOK)if(CFGOK[k].includes(SAVE.cfg[k]))cfg[k]=SAVE.cfg[k];
+function persist(){try{localStorage.setItem('missa8-save',JSON.stringify(SAVE));}catch(_){}}
 
 function build(){
  const L=cfg.lang==='la',e=cfg.ep,others=[1,2,3,4].filter(n=>n!==e).slice(0,2);
@@ -204,17 +232,18 @@ function build(){
    :{o:[Dy.pf,P4,...pick(pfs.filter(p=>p!==Dy.pf),1)],note:'O prefácio próprio da IV só se usa com a própria Oração IV.'};
  const S=[
  {ph:'Na sacristia',at:'sac',rub:'Hoje é '+Dy.n+'. De que cor é a casula?',o:cor,ok:Dy.alt?[0,cor.indexOf(Dy.alt)]:[0],vestir:1,say:false,g:'joined',pos:'stand',note:Dy.alt?'Neste domingo, rosa ou roxo: as duas cores são permitidas.':''},
- ...(M?[mc({ph:'Sacristia',at:'sac',rub:'Antes da Missa, o que deve estar pronto na credência?',o:['Cálice com sanguíneo, pala e patena, corporal, galhetas, jarra e bacia','Só o Missal e o Lecionário','O turíbulo e a naveta, nada mais'],note:'IGMR 118: na credência ficam o cálice, o corporal, o sanguíneo, a pala, a patena e as píxides, as galhetas e o necessário para lavar as mãos.'})]:[]),
+ {mini:'vest',ph:'Paramentação',at:'sac',pos:'stand',note:'Ordem: amito, alva, cíngulo, estola e casula.'},
+ {mini:'cred',ph:'Credência',at:'sac',pos:'stand',...(M?{mc:1}:{}),note:'IGMR 118: na credência ficam o cálice, o corporal, o sanguíneo, a pala, a patena e as píxides, as galhetas e o necessário para lavar as mãos.'},
  ...(M?[mc({ph:'Procissão de entrada',at:'sac',rub:'Como você organiza a procissão de entrada?',o:INX?['Turiferário, cruz entre dois ceroferários, leitor e, por último, o padre','Padre à frente, depois a cruz e as velas','Cruz, padre, ceroferários e turiferário no fim']:['Cruz entre dois ceroferários, leitor e, por último, o padre','Padre à frente, depois a cruz e as velas','Ceroferários à frente e a cruz atrás do padre'],note:'IGMR 120: à frente vai o turiferário com o turíbulo fumegante; depois os ministros com velas acesas e, entre eles, o acólito com a cruz; depois o leitor; por fim, o sacerdote.'})]:[]),
  {ph:'Procissão de entrada',proc:1,rub:'Começa o canto de entrada e o povo se levanta. Acompanhe a procissão até o altar…',o:[],pos:'stand'},
  ...(cfg.inc==='1'?[{ph:'Incensação',at:'frente',rub:'O turiferário traz o turíbulo. Depois de beijar o altar:',o:['Pôr e abençoar o incenso, incensar a cruz e o altar','Incensar o povo primeiro','Ir direto para a cadeira'],say:false,pa:'incAltar',paDur:7,g:'joined',pos:'stand'}]:[]),
- {ph:'Ritos iniciais',at:'cadeira',psit:0,rub:'Depois de beijar o altar, você está na cadeira. Comece:',o:['Em nome do Pai e do Filho e do Espírito Santo.','Ide em paz, e o Senhor vos acompanhe.','Corações ao alto.'],r:'Amém.',g:'sign',pos:'stand'},
- {ph:'Ritos iniciais',rub:'Saúde o povo, abrindo os braços:',o:['O Senhor esteja convosco.','Eis o mistério da fé!','Orai, irmãos e irmãs…'],r:'Ele está no meio de nós.',g:'orans',pos:'stand'},
- {ph:'Ato penitencial',rub:'Convide a assembleia ao ato penitencial:',o:['Irmãos e irmãs, reconheçamos as nossas culpas para celebrarmos dignamente os santos mistérios.','Demos graças ao Senhor, nosso Deus.','Felizes os convidados para a Ceia do Senhor.'],r:'Confesso a Deus todo-poderoso…',g:'joined',pos:'stand'},
+ {ph:'Ritos iniciais',at:'cadeira',psit:0,sign:1,rub:'Depois de beijar o altar, você está na cadeira. Comece:',o:['Em nome do Pai e do Filho e do Espírito Santo.','Ide em paz, e o Senhor vos acompanhe.','Corações ao alto.'],r:'Amém.',g:'sign',pos:'stand'},
+ {ph:'Ritos iniciais',pose:1,rub:'Saúde o povo:',o:['O Senhor esteja convosco.','Eis o mistério da fé!','Orai, irmãos e irmãs…'],r:'Ele está no meio de nós.',g:'orans',pos:'stand'},
+ {ph:'Ato penitencial',pose:1,rub:'Convide a assembleia ao ato penitencial:',o:['Irmãos e irmãs, reconheçamos as nossas culpas para celebrarmos dignamente os santos mistérios.','Demos graças ao Senhor, nosso Deus.','Felizes os convidados para a Ceia do Senhor.'],r:'Confesso a Deus todo-poderoso…',g:'joined',pos:'stand'},
  Dy.gl?{ph:'Glória',rub:'Hoje é '+Dy.n+'. O que vem agora?',o:['Entoar o Glória','Omitir o Glória e passar à oração do dia','Rezar o Credo'],say:false,r:'Glória a Deus nas alturas…',g:'joined',pos:'stand'}
   :{ph:'Glória',rub:'Hoje é '+Dy.n+'. O que vem agora?',o:['Omitir o Glória e passar à oração do dia','Entoar o Glória','Rezar o Credo'],say:false,g:'joined',pos:'stand',note:'No Advento e na Quaresma (inclusive no Domingo de Ramos), não se diz o Glória aos domingos.'},
  (M?mc({ph:'Oração do dia',missal:1,pa:'missal',mcAct:'Leva o Missal até a cadeira',rub:'O padre vai dizer "Oremos". O que você providencia?',o:['Levar o Missal aberto até a cadeira e segurá-lo para o padre','Levar o Lecionário','Esperar o padre pedir o livro'],g:'joined',pos:'stand',note:'As orações do padre estão no Missal. O cerimoniário antecipa para o padre não ficar esperando (IGMR 127).'}):{ph:'Oração do dia',missal:1,pa:'missal',act:'Faz sinal ao coroinha para trazer o Missal',rub:'Antes de rezar: qual livro o coroinha deve trazer?',o:['O Missal Romano','O Lecionário','O Evangeliário'],say:false,g:'joined',pos:'stand',note:'As orações do padre estão no Missal. O Lecionário traz as leituras, e o Evangeliário, o Evangelho.'}),
- {ph:'Oração do dia',holdBook:1,rub:'De mãos juntas, convide à oração; depois, abra os braços:',o:['Oremos.','Ide em paz.','A paz do Senhor esteja sempre convosco.'],r:'Amém.',g:'orans',pos:'stand'},
+ {ph:'Oração do dia',holdBook:1,pose:1,rub:'Convide à oração:',o:['Oremos.','Ide em paz.','A paz do Senhor esteja sempre convosco.'],r:'Amém.',g:'orans',pos:'stand'},
  {ph:'Liturgia da Palavra',lector:1,sitOk:1,rub:'O leitor vai ao ambão para a primeira leitura e o salmo. E você?',o:['Sentar e ouvir com atenção','Ir ao altar preparar o cálice','Ficar de pé ao lado do leitor'],say:false,r:'Palavra do Senhor. — Graças a Deus.',g:'joined',pos:'sit'},
  ...(M&&INX?[mc({ph:'Aclamação ao Evangelho',mcAct:'Leva o turíbulo ao padre',rub:'Começa a aclamação ao Evangelho. O que você faz?',o:['Levar o turíbulo ao padre para ele pôr o incenso','Levar o turíbulo até o povo','Mandar apagar as velas'],g:'joined',pos:'stand',note:'IGMR 132: durante a aclamação, o sacerdote põe incenso no turíbulo, se for usado.'})]:[]),
  {ph:'Evangelho',at:'ambao',rub:'Não há diácono: você mesmo vai ao ambão proclamar o Evangelho.',o:['O Senhor esteja convosco. — Proclamação do Evangelho de Jesus Cristo segundo Mateus.','Palavra do Senhor.','Eis o Cordeiro de Deus…'],r:'Glória a vós, Senhor.',g:'joined',pos:'stand'},
@@ -241,10 +270,10 @@ function build(){
  ...(M?[mc({ph:'Antes da consagração',bell:1,mcAct:'Toca a sineta',rub:'Pouco antes da consagração. O que você faz?',o:['Tocar a sineta para chamar a atenção do povo','Mandar trazer o lavabo','Recolher o Missal do altar'],g:'extend',pos:'kneel',note:'IGMR 150: pouco antes da consagração, o ministro pode tocar a sineta, e também em cada elevação.'})]:[]),
  inst,
  {ph:'Consagração',face:'altar',ep:1,rub:'Inclinando-se um pouco, diga com clareza:',o:[T('Accipite et manducate ex hoc omnes: hoc est enim Corpus meum, quod pro vobis tradetur.','Tomai, todos, e comei: isto é o meu Corpo, que será entregue por vós.'),T('Corpus Christi.','O Corpo de Cristo.'),T('Ecce Agnus Dei…','Eis o Cordeiro de Deus…')],g:'holdHost',pos:'kneel'},
- {read:1,ph:'Consagração',ep:1,face:'altar',rub:'Você mostra a hóstia consagrada ao povo e genuflete.',o:['Mostrar a hóstia consagrada ao povo, depositá-la na patena e genufletir','Partir a hóstia imediatamente','Dar a comunhão aos coroinhas'],say:false,g:'elevHost',bell:1,pos:'kneel'},
+ {mini:'elev',kind:'host',ph:'Consagração',ep:1,face:'altar',g:'elevHost',pos:'kneel'},
  cal,
  {ph:'Consagração',ep:1,face:'altar',rub:'Inclinando-se um pouco, diga:',o:[T('Accipite et bibite ex eo omnes: hic est enim calix Sanguinis mei novi et aeterni testamenti, qui pro vobis et pro multis effundetur in remissionem peccatorum. Hoc facite in meam commemorationem.','Tomai, todos, e bebei: este é o cálice do meu Sangue, o Sangue da nova e eterna aliança, que será derramado por vós e por muitos para remissão dos pecados. Fazei isto em memória de mim.'),T('Sanguis Christi.','O Sangue de Cristo.'),T('Dominus vobiscum.','O Senhor esteja convosco.')],g:'holdChalice',pos:'kneel'},
- {read:1,ph:'Consagração',ep:1,face:'altar',rub:'Você mostra o cálice ao povo e genuflete.',o:['Mostrar o cálice ao povo, depositá-lo sobre o corporal e genufletir','Beber do cálice','Lavar as mãos'],say:false,g:'elevChalice',bell:1,pos:'kneel'},
+ {mini:'elev',kind:'chalice',ph:'Consagração',ep:1,face:'altar',g:'elevChalice',pos:'kneel'},
  {read:1,ph:'Mistério da fé',ep:1,face:'altar',rub:'Proclame:',o:[T('Mysterium fidei.','Eis o mistério da fé!'),T('Ite, missa est.','Ide em paz.'),T('Verbum Domini.','Palavra do Senhor.')],r:T('Mortem tuam annuntiamus, Domine, et tuam resurrectionem confitemur, donec venias.','Anunciamos, Senhor, a vossa morte e proclamamos a vossa ressurreição. Vinde, Senhor Jesus!'),g:'joined',pos:'stand'},
  ...post,
  {ph:'Doxologia final',ep:1,face:'altar',rub:'Elevando a patena e o cálice:',o:[T('Per ipsum, et cum ipso, et in ipso, est tibi Deo Patri omnipotenti, in unitate Spiritus Sancti, omnis honor et gloria per omnia saecula saeculorum.','Por Cristo, com Cristo, e em Cristo, a vós, Deus Pai todo-poderoso, na unidade do Espírito Santo, toda a honra e toda a glória, por todos os séculos dos séculos.'),T('Dominus vobiscum.','O Senhor esteja convosco.'),T('Agnus Dei…','Cordeiro de Deus…')],r:T('Amen.','Amém.'),g:'elevBoth',pos:'stand'},
@@ -253,15 +282,26 @@ function build(){
  {ph:'Fração do pão',face:'altar',rub:'Enquanto se canta o Cordeiro de Deus:',o:['Partir a hóstia sobre a patena','Elevar o cálice','Voltar à cadeira'],say:false,r:'Cordeiro de Deus, que tirais o pecado do mundo…',g:'fraction',pos:'stand'},
  {ph:'Comunhão',face:'povo',rub:'Mostrando a hóstia ao povo:',o:['Felizes os convidados para a Ceia do Senhor. Eis o Cordeiro de Deus, que tira o pecado do mundo.','Eis o mistério da fé!','Palavra da Salvação.'],r:'Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo.',g:'elevHost',pos:'stand'},
  {read:1,silent:1,ph:'Comunhão do sacerdote',face:'altar',rub:'Em silêncio, você comunga o Corpo e o Sangue de Cristo.',o:[''],g:'consume',g2:'drink',pos:'stand'},
- {ph:'Comunhão',face:'povo',rub:'Agora, a cada fiel que se aproxima:',o:['O Corpo de Cristo.','Isto é o meu Corpo.','Ide em paz.'],r:'Amém.',g:'holdHost',pos:'stand'},
+ {ph:'Comunhão',at:'frente',face:'povo',rub:'Desça para dar a comunhão. A cada fiel, você diz:',o:['O Corpo de Cristo.','Isto é o meu Corpo.','Ide em paz.'],r:'Amém.',g:'holdHost',pos:'stand'},
+ {mini:'comm',ph:'Comunhão',at:'frente',g:'holdHost',pos:'stand',note:'Redemptionis Sacramentum 92: quem recebe a comunhão na mão deve comungar diante do ministro.'},
  ...(M?[mc({ph:'Comunhão',mcAct:'Leva a água e o sanguíneo',rub:'Todos comungaram. O que você providencia?',o:['A galheta com água e o sanguíneo para a purificação','Tocar a sineta','Trazer o turíbulo'],g:'joined',pos:'sit',note:'IGMR 163 e 279: os vasos sagrados são purificados no altar ou na credência.'})]:[]),
- {ph:'Purificação',rub:'Todos comungaram. E agora?',o:['Purificar a patena e o cálice e levá-los à credência','Deixar tudo sobre o altar até o fim da Missa','Abençoar o povo com o cálice'],say:false,clear:1,g:'joined',pos:'sit'},
+ {ph:'Purificação',at:'altar',rub:'Todos comungaram. E agora?',o:['Purificar a patena e o cálice e levá-los à credência','Deixar tudo sobre o altar até o fim da Missa','Abençoar o povo com o cálice'],say:false,clear:1,g:'joined',pos:'sit'},
  ...(M?[mc({ph:'Depois da comunhão',mcAct:'Leva o Missal até a cadeira',rub:'O padre vai à cadeira para a oração depois da comunhão. O que você providencia?',o:['Levar o Missal até a cadeira e segurá-lo para o padre','Deixar o Missal no altar','Levar o Lecionário'],g:'joined',pos:'sit',note:'IGMR 165: a oração depois da comunhão é dita da cadeira ou do altar.'})]:[]),
- {ph:'Depois da comunhão',at:'cadeira',holdBook:1,rub:'De volta à cadeira, após um momento de silêncio, de pé:',o:['Oremos. (oração depois da comunhão)','Corações ao alto.','Em nome do Pai…'],r:'Amém.',g:'orans',pos:'stand'},
- {ph:'Ritos finais',face:'povo',rub:'Abençoe o povo:',o:['O Senhor esteja convosco. — Abençoe-vos Deus todo-poderoso, Pai e Filho e Espírito Santo.','Em nome do Pai e do Filho e do Espírito Santo.','Por Cristo, com Cristo…'],r:'Amém.',g:'sign',pos:'stand'},
+ {ph:'Depois da comunhão',at:'cadeira',holdBook:1,pose:1,rub:'De volta à cadeira, após um momento de silêncio, de pé:',o:['Oremos. (oração depois da comunhão)','Corações ao alto.','Em nome do Pai…'],r:'Amém.',g:'orans',pos:'stand'},
+ {ph:'Ritos finais',face:'povo',sign:1,rub:'Abençoe o povo:',o:['O Senhor esteja convosco. — Abençoe-vos Deus todo-poderoso, Pai e Filho e Espírito Santo.','Em nome do Pai e do Filho e do Espírito Santo.','Por Cristo, com Cristo…'],r:'Amém.',g:'sign',pos:'stand'},
  {ph:'Ritos finais',face:'povo',rub:'Despeça a assembleia:',o:['Ide em paz, e o Senhor vos acompanhe.','Oremos.','O Senhor esteja convosco.'],r:'Graças a Deus.',g:'joined',pos:'stand'},
  ...(M?[mc({ph:'Saída',mcAct:'Organiza a reverência e a procissão de saída',rub:'Depois do "Ide em paz". O que você organiza?',o:['A reverência ao altar e a saída em procissão','Desmontar o altar com o povo ainda na igreja','Apagar as velas antes de o padre beijar o altar'],g:'joined',pos:'stand',note:'IGMR 169: o sacerdote venera o altar com o beijo, faz a reverência com os ministros e se retira.'})]:[]),
  ];
+ {const EVS=[
+  {k:'vela',w:x=>x.lector,rub:'Uma vela do altar se apagou.',o:['Pedir discretamente que a reacendam e seguir','Parar a Missa e reacender você mesmo','Mandar apagar todas as velas'],note:'Quem serve resolve sem chamar a atenção; a celebração segue.',fx:'vela'},
+  {k:'leitor',w:x=>x.lector,rub:'O leitor escalado para hoje não veio.',o:['Pedir a alguém preparado na assembleia, ou ler você mesmo','Pular as leituras e ir direto ao Evangelho','Ler só o salmo'],note:'As leituras não se omitem. Se faltar leitor, o próprio sacerdote pode proclamá-las (IGMR 135).'},
+  {k:'bebe',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'Durante a homilia, um bebê começa a chorar alto.',o:['Seguir com serenidade, sem constranger a família','Pedir que a família saia da igreja','Parar e esperar o choro acabar'],ev:'(um bebê chora: buááá!)'},
+  {k:'micro',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'No meio da homilia, o microfone falha.',o:['Seguir falando mais alto e mais devagar','Encerrar a homilia ali mesmo','Esperar alguém consertar com todos parados'],ep:'(o microfone chia e para)'},
+  {k:'cel',g:'h',a:1,w:x=>x.ph==='Homilia',rub:'Um celular toca alto durante a homilia.',o:['Seguir com serenidade','Fazer uma longa piada sobre o celular','Parar e pedir que a pessoa saia'],ev:'(trim-trim!)'},
+  {k:'galheta',w:x=>/pelo vinho/.test((x.o&&x.o[0])||''),rub:'Na hora de preparar o cálice, a galheta de água não está ali.',o:['Pedir discretamente que tragam a galheta de água','Seguir só com o vinho','Usar a água benta da pia da entrada'],note:'Ao vinho se acrescenta um pouco de água (IGMR 142); quem serve traz a galheta sem interromper.'}];
+  const n=({treino:1,normal:2,exig:3})[cfg.dif]||2,pickE=[];let hUsed=false;
+  for(const e of EVS.sort(()=>Math.random()-.5)){if(pickE.length>=n)break;if(e.g==='h'){if(hUsed)continue;hUsed=true;}pickE.push(e);}
+  for(const e of pickE){const k=S.findIndex(e.w);if(k<0)continue;S.splice(k+(e.a?1:0),0,{ev:1,ph:'Imprevisto',rub:e.rub,o:e.o,say:false,note:e.note||'',fx:e.fx,evv:e.ev,evp:e.ep,g:S[k].g});}}
  const idx=f=>S.findIndex(f),iS=idx(x=>x.thrStart||x.ph==='Santo'),iE=idx(x=>x.g==='elevChalice'),iM=idx(x=>x.bringMissal),iP=idx(x=>x.ph==='Doxologia final');
  for(let k=iS;k<=iE;k++)S[k].thr=1;for(let k=iM;k<=iP;k++)S[k].onAlt=1;
  return S;
@@ -281,7 +321,7 @@ function hud(){ptsE.textContent=st.score+' pontos';const n=st.steps.length||1;pr
  turnB.hidden=!(st.playing&&AO());turnB.disabled=st.at!=='altar';}
 
 function setup(){
- say(pb);say(vb);say(mb);lastSay='';st.playing=false;st.i=-1;st.at='sac';st.color=null;st.psit=false;st.lector=false;st.facing='povo';st.g='joined';st.pos='sit';st.gifts=false;hud();
+ clearMini();st.queue=null;st.fx=null;st.vestStage=2;say(pb);say(vb);say(mb);lastSay='';st.playing=false;st.i=-1;st.at='sac';st.color=null;st.psit=false;st.lector=false;st.facing='povo';st.g='joined';st.pos='sit';st.gifts=false;hud();
  const grp=(t,k,opts)=>`<div class="grp"><h3>${t}</h3><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${l}</button>`).join('')}</div></div>`;
  panel.className='dlg wide';document.querySelector('.game').classList.add('home');st.servers=false;st.proc=0;st.pa=null;SMK.length=0;SP.forEach((p,n)=>Object.assign(p,HOME[n]));Object.assign(TH,THH);
  panel.innerHTML=`<p class="big">Simulador de Missa</p><p class="rub">Na sacristia: escolha como vai celebrar.</p><div class="setup">
@@ -290,13 +330,17 @@ function setup(){
  ${grp('Orientação no altar','ori',[['ao','Ad orientem'],['vp','Versus populum']])}
  ${grp('Casula','vest',[['got','Gótica'],['rom','Romana']])}
  ${grp('Turíbulo','inc',[['1','Com incenso'],['0','Sem incenso']])}
- ${grp('Funções do cerimoniário','mc',[['1','Sim'],['0','Não']])}</div>
+ ${grp('Funções do cerimoniário','mc',[['1','Sim'],['0','Não']])}
+ ${grp('Dificuldade','dif',[['treino','Treino'],['normal','Normal'],['exig','Exigente']])}</div>
  <button class="btn" id="go"><span class="blink">▶</span> Ir para o altar</button>
- <p class="fine">O dia litúrgico é sorteado a cada Missa. Ad orientem: você celebra voltado para o altar e precisa se virar para o povo nos momentos certos (botão Virar-se ou tecla V). Protótipo. Os textos aparecem resumidos para o jogo; para celebrar de verdade, use o Missal Romano.</p>`;
+ <p class="stats">Missas celebradas: <b>${Number(SAVE.stats.missas)||0}</b> · Recorde: <b>${Number(SAVE.stats.best)||0}</b> pontos · Conquistas: <b>${ACH.filter(a=>SAVE.ach[a[0]]).length}/${ACH.length}</b> <button class="link" id="achb">ver</button></p>
+ <div class="achl" id="achl" hidden>${ACH.map(a=>`<p class="${SAVE.ach[a[0]]?'':'no'}"><b>${SAVE.ach[a[0]]?'★':'☆'} ${esc(a[1])}</b> — ${esc(a[2])}</p>`).join('')}</div>
+ <p class="fine">O dia litúrgico é sorteado a cada Missa. Treino mostra dicas; Exigente tem tempo para responder e mais imprevistos. Ad orientem: você celebra voltado para o altar e precisa se virar para o povo nos momentos certos (botão Virar-se ou tecla V). Protótipo. Os textos aparecem resumidos para o jogo; para celebrar de verdade, use o Missal Romano.</p>`;
  panel.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;cfg[k]=k==='ep'?+b.dataset.v:b.dataset.v;panel.querySelectorAll(`.chip[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));});
  document.getElementById('go').onclick=start;
+ document.getElementById('achb').onclick=()=>{const l=document.getElementById('achl');l.hidden=!l.hidden;};
 }
-function start(){audio();document.querySelector('.game').classList.remove('home');Object.assign(MCA,MCP);MCA.mis=false;st.lavDone=false;st.book=false;st.missalPlaced=false;SP.forEach(p=>{p.has=false;p.mis=false;});st.day=DAYS[Math.random()*DAYS.length|0];st.color=null;st.at='sac';st.steps=build();st.i=0;st.score=0;st.streak=0;st.mist=0;st.mistM=0;st.okM=0;st.pausas=0;st.playing=true;st.pos='stand';show();}
+function start(){audio();SAVE.cfg={...cfg};persist();st.F={};st.vestStage=0;st.vestColor=null;st.queue=null;st.fx=null;document.querySelector('.game').classList.remove('home');Object.assign(MCA,MCP);MCA.mis=false;st.lavDone=false;st.book=false;st.missalPlaced=false;SP.forEach(p=>{p.has=false;p.mis=false;});st.day=DAYS[Math.random()*DAYS.length|0];st.color=null;st.at='sac';st.steps=build();st.i=0;st.score=0;st.streak=0;st.mist=0;st.mistM=0;st.okM=0;st.pausas=0;st.playing=true;st.pos='stand';show();}
 
 function show(){
  const s=st.steps[st.i];st.first=true;st.wait=true;
@@ -306,15 +350,18 @@ function show(){
  if(s.proc){lastSay='';say(vb);say(pb);st.wait=false;st.pos='stand';st.at='proc';st.servers=true;st.proc=performance.now();hud();music();
   panel.classList.add('slim');panel.innerHTML=`<p class="ph">${esc(s.ph)}</p><p class="rub">${esc(s.rub)}</p><button class="btn" id="skip">Pular ▶</button>`;
   document.getElementById('skip').onclick=()=>{st.proc=performance.now()-procT()*1000;};return;}
+ if(s.mini){if(s.face&&st.at==='altar')st.facing=s.face;hud();music();say(vb);say(pb,lastSay);MINI[s.mini](s,panel);return;}
  if(s.read){st.wait=false;if(s.face&&st.at==='altar')st.facing=s.face;st.g=s.g||'joined';if(s.bell)bell();setTimeout(()=>st.pos=s.pos||st.pos,500);
   if(s.g2)setTimeout(()=>{if(st.steps[st.i]===s)st.g=s.g2;},1800);
   lastSay=s.silent?'':s.say===false?`<i>(${esc(s.o[0])})</i>`:esc(s.o[0]);hud();music();say(vb);say(pb,lastSay);if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),900);
   panel.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span>${esc(s.rub)}</p><div class="row"><button class="btn" id="next">Avançar ▶</button></div>`;
   const nx=document.getElementById('next');nx.onclick=next;nx.focus({preventScroll:true});return;}
  hud();music();say(vb);say(pb,lastSay);
+ if(s.ev){st.fx=s.fx||null;st.F.evN=(st.F.evN||0)+1;if(s.evv)setTimeout(()=>say(vb,'<b>Povo</b><i>'+esc(s.evv)+'</i>'),300);if(s.evp)say(pb,'<i>'+esc(s.evp)+'</i>');}
  const opts=s.o.map((t,k)=>({t,k})).sort(()=>Math.random()-.5);
  panel.innerHTML=`<p class="rub"><span class="ph">${s.mc?'Cerimoniário · ':''}${esc(s.ph)}</span>${esc(s.rub)}</p><div id="opts">${opts.map((x,n)=>`<button class="opt" data-k="${x.k}"><b>${n+1}</b><span>${esc(x.t)}</span></button>`).join('')}</div><div id="out" aria-live="polite"></div>`;
  panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(b));
+ startTimer(s);
 }
 function choose(b){
  if(!st.wait)return;const s=st.steps[st.i],out=document.getElementById('out'),kk=+b.dataset.k,ok=(s.ok||[0]).includes(kk);
@@ -322,25 +369,138 @@ function choose(b){
   miss(b,false);out.innerHTML=`<p class="warn">Rubrica: diga isto ${s.face==='povo'?'voltado para o povo':'voltado para o altar'}. Use Virar-se (V) e escolha de novo.</p>`;return;}
  if(!ok){miss(b,true);out.innerHTML='<p class="warn">Ainda não é o momento disso.</p>';return;}
  st.wait=false;st.score+=st.first?100+st.streak*10:40;st.streak=st.first?st.streak+1:0;
- st.g=s.g||'joined';if(s.bell)bell();else sfx('ok');setTimeout(()=>st.pos=s.pos||st.pos,500);
+ if(!s.sign&&!s.pose)st.g=s.g||'joined';if(s.ev)st.fx=null;if(s.bell)bell();else sfx('ok');setTimeout(()=>st.pos=s.pos||st.pos,500);
  panel.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');panel.classList.add('answered');
  if(s.mc){st.mcPoint=performance.now();say(mb,'<b>Cerimoniário</b><i>('+esc(s.mcAct||s.o[kk])+')</i>');st.okM++;}
  if(s.pa)st.pa={k:s.pa,t0:performance.now()+350,from:{x:P.x,y:P.y},dur:s.paDur||7};
  if(s.missal)st.book=true;
- if(s.vestir)st.color=s.o[kk];if(s.clear)setTimeout(()=>st.gifts=false,500);if(s.sitOk)st.psit=true;
- if(!s.mc)lastSay=s.act?`<i>(${esc(s.act)})</i>`:s.vestir?`<i>(Reveste-se com a casula ${esc(FEM[s.o[kk]])})</i>`:s.say===false?`<i>(${esc(s.o[kk])})</i>`:esc(s.o[kk]);if(!s.mc)say(pb,lastSay);if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),450);
- out.innerHTML=`<div class="row"><span class="done">✓ Muito bem!</span><button class="btn" id="next">${st.i===st.steps.length-1?'Concluir':'Continuar'} ▶</button></div>`+(s.note?`<p class="note">${esc(s.note)}</p>`:'');
- const nx=document.getElementById('next');nx.onclick=next;if(s.pa){nx.dataset.l=nx.textContent;nx.disabled=true;nx.textContent='Aguarde…';}nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});hud();
+ if(s.vestir)st.vestColor=s.o[kk];if(s.clear)setTimeout(()=>st.gifts=false,500);if(s.sitOk)st.psit=true;
+ if(!s.mc)lastSay=s.act?`<i>(${esc(s.act)})</i>`:s.vestir?`<i>(Separa a casula ${esc(FEM[s.o[kk]])})</i>`:s.say===false?`<i>(${esc(s.o[kk])})</i>`:esc(s.o[kk]);if(!s.mc)say(pb,lastSay);if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),450);
+ out.innerHTML='';const fin=()=>okBtn(out,s);
+ if(s.sign)signPad(out,fin);else if(s.pose)posePick(out,s,fin);else if((s.pa==='incAltar'||s.pa==='incBook')&&INC())thurGame(out,s,fin);else fin();
 }
-function miss(b,cross){const cs=st.steps[st.i];if(cs&&cs.mc&&cross){st.mistM++;st.pausas++;say(pb,'<i>(o padre fica esperando…)</i>');}
+function miss(b,cross){const cs=st.steps[st.i];if(cs&&cs.ev)st.F.ev=(st.F.ev||0)+1;if(cross&&DIF()==='treino'&&cs&&cs.o){const h=panel.querySelector('#opts .opt[data-k="'+((cs.ok||[0])[0])+'"]');if(h)h.classList.add('hint');}if(cs&&cs.mc&&cross){st.mistM++;st.pausas++;say(pb,'<i>(o padre fica esperando…)</i>');}
 sfx('bad');st.mist++;st.streak=0;st.first=false;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');if(cross){b.classList.add('bad');b.disabled=true;}}
-function next(){st.i++;if(st.i>=st.steps.length)end();else show();}
+/* ---------- minijogos e gestos ---------- */
+const DIF=()=>cfg.dif||'normal',TOL=()=>({treino:1.6,normal:1,exig:.7})[DIF()]||1;
+let cleanup=[];
+function clearMini(){cleanup.forEach(f=>{try{f();}catch(_){}});cleanup=[];st.elevMode=null;}
+function okBtn(out,s,msg){out.insertAdjacentHTML('beforeend',`<div class="row"><span class="done">${msg||'✓ Muito bem!'}</span><button class="btn" id="next">${st.i===st.steps.length-1?'Concluir':'Continuar'} ▶</button></div>`+(s.note?`<p class="note">${esc(s.note)}</p>`:''));
+ const nx=document.getElementById('next');nx.onclick=next;if(st.pa){nx.dataset.l=nx.textContent;nx.disabled=true;nx.textContent='Aguarde…';}nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});hud();}
+function award(p){st.score+=p;hud();}
+function slip(label,n=1){st.mist+=n;st.streak=0;st.F[label]=(st.F[label]||0)+n;sfx('bad');hud();}
+function shake(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+function startTimer(s){if(DIF()!=='exig')return;const L=22000;let t0=performance.now();const bar=document.createElement('div');bar.className='timer';bar.innerHTML='<i></i>';panel.prepend(bar);const fill=bar.firstChild;
+ const iv=setInterval(()=>{if(!st.wait||st.steps[st.i]!==s){clearInterval(iv);bar.remove();return;}const r=1-(performance.now()-t0)/L;fill.style.width=Math.max(0,r*100)+'%';
+  if(r<=0){slip('tempo');say(pb,'<i>(o padre hesita…)</i>');t0=performance.now();}},100);cleanup.push(()=>clearInterval(iv));}
+function toast(ids){const T=document.getElementById('toast');let k=0;const one=()=>{if(k>=ids.length){T.hidden=true;return;}const a=ACH.find(x=>x[0]===ids[k++]);T.textContent='★ Conquista: '+a[1];T.hidden=false;sfx('ok');setTimeout(one,2600);};one();}
+function posePick(out,s,fin){const box=document.createElement('div');box.className='mini';
+ box.innerHTML='<p class="rub">E as mãos?</p><div class="pose"><button class="opt" data-p="orans"><b>A</b><span>Abrir os braços</span></button><button class="opt" data-p="joined"><b>B</b><span>Juntar as mãos</span></button></div>';
+ out.appendChild(box);
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.p===s.g){st.g=s.g;sfx('ok');award(30);box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('good');fin();}
+  else{slip('gest');shake(b);b.classList.add('bad');b.disabled=true;if(DIF()==='treino')box.querySelector('[data-p="'+s.g+'"]').classList.add('hint');}});}
+function signPad(out,fin){const box=document.createElement('div');box.className='mini';
+ box.innerHTML='<p class="rub msg">Trace o sinal da cruz: primeiro de cima para baixo, depois de um lado ao outro.</p><canvas class="pad" width="200" height="200" aria-label="Área para traçar o sinal da cruz"></canvas>';
+ out.appendChild(box);const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg');let strokes=[],cur=null,stage=0;
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);if(DIF()==='treino'){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=10;g.beginPath();g.moveTo(100,25);g.lineTo(100,175);g.moveTo(30,85);g.lineTo(170,85);g.stroke();g.setLineDash([]);}
+  g.strokeStyle='#ffd84a';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';for(const z of [...strokes,cur].filter(Boolean)){g.beginPath();z.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}};
+ draw();const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200};};
+ c.onpointerdown=e=>{if(stage>1)return;e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}cur=[pos(e)];draw();};
+ c.onpointermove=e=>{if(cur){cur.push(pos(e));draw();}};
+ c.onpointerup=c.onpointercancel=()=>{if(!cur)return;const z=cur;cur=null;if(z.length<2){draw();return;}const a=z[0],b=z[z.length-1],dx=b.x-a.x,dy=b.y-a.y,min=Math.min(140,100/TOL());
+  const vert=dy>min&&Math.abs(dx)<Math.abs(dy)*.6,hor=Math.abs(dx)>min&&Math.abs(dy)<Math.abs(dx)*.6;
+  if(stage===0&&vert){strokes=[z];stage=1;sfx('turn');msg.textContent='Agora a linha de um lado ao outro.';draw();return;}
+  if(stage===1&&hor){strokes.push(z);stage=2;draw();st.g='sign';sfx('ok');award(50);msg.textContent='✓ Sinal da cruz traçado.';fin();return;}
+  slip('gest');msg.textContent=stage===0?'Comece pela linha vertical, de cima para baixo, bem comprida.':'Falta a linha horizontal, de um lado ao outro.';draw();};}
+function thurGame(out,s,fin){const N=3,box=document.createElement('div');box.className='mini';st.F.thurUsed=1;
+ box.innerHTML='<p class="rub">Balance o turíbulo: toque em Ducto quando ele chegar à frente, na faixa dourada. <b class="cnt">0/'+N+'</b></p><div class="swing"><i class="zone"></i><i class="ball"></i></div><button class="btn" id="duct">Ducto ▶</button>';
+ out.appendChild(box);const ball=box.querySelector('.ball'),cnt=box.querySelector('.cnt'),btn=box.querySelector('#duct'),zw=Math.min(.34,.17*TOL());box.querySelector('.zone').style.width=(zw*100)+'%';
+ let hits=0,raf,dead=0;const t0=performance.now(),per=DIF()==='exig'?1050:1300,pos=()=>.5-.5*Math.cos(((performance.now()-t0)%per)/per*2*Math.PI);
+ const loop=()=>{ball.style.left=(pos()*100)+'%';raf=requestAnimationFrame(loop);};loop();cleanup.push(()=>cancelAnimationFrame(raf));btn.focus({preventScroll:true});
+ btn.onclick=()=>{const now=performance.now();if(now<dead||hits>=N)return;dead=now+250;
+  if(pos()>1-zw){hits++;cnt.textContent=hits+'/'+N;sfx('turn');award(30);ball.classList.add('hit');setTimeout(()=>ball.classList.remove('hit'),200);if(hits>=N){cancelAnimationFrame(raf);btn.disabled=true;fin();}}
+  else{slip('thur');ball.classList.add('miss');setTimeout(()=>ball.classList.remove('miss'),250);}};}
+const VEST=['Amito','Alva','Cíngulo','Estola','Casula'],VX=[['Sobrepeliz','A sobrepeliz é do coroinha e do cerimoniário'],['Capa pluvial','A capa pluvial não se usa para celebrar a Missa']];
+function vestGame(s,box){st.vestStage=0;let errs=0;const cards=[...VEST.map((n,i)=>({n,i})),...VX.map(([n,w])=>({n,i:-1,w}))].sort(()=>Math.random()-.5);
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span>Vista-se na ordem certa: toque nas vestes, uma por uma.</p><p class="vstat">Vestido até agora: <b>batina</b></p><div id="opts">${cards.map((c,n)=>`<button class="opt" data-i="${c.i}" data-n="${n}"><b>${n+1}</b><span>${esc(c.n)}</span></button>`).join('')}</div><div id="out"></div>`;
+ const out=box.querySelector('#out'),vs=box.querySelector('.vstat b'),done=['batina'];
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=cards[+b.dataset.n];
+  if(i===st.vestStage){st.vestStage++;done.push(c.n.toLowerCase());vs.textContent=done.join(', ');b.disabled=true;b.classList.add('good');sfx('ok');award(st.vestStage===5?60:20);out.innerHTML='';box.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));
+   if(st.vestStage===5){st.color=st.vestColor;if(!errs)st.F.vestOk=1;box.querySelectorAll('.opt').forEach(x=>x.disabled=true);panel.classList.add('answered');lastSay='<i>(Reveste-se com a casula '+esc(FEM[st.vestColor])+')</i>';say(pb,lastSay);okBtn(out,s,errs?'Paramentado!':'✓ Paramentado sem erros!');}}
+  else{errs++;slip('vest');shake(b);out.innerHTML='<p class="warn">'+(i<0?esc(c.w)+'.':'Ainda não é a vez dessa veste.')+'</p>';if(i<0){b.disabled=true;b.classList.add('bad');}
+   if(DIF()==='treino')box.querySelector('.opt[data-i="'+st.vestStage+'"]').classList.add('hint');}});}
+const CRED_OK=['Cálice','Patena','Corporal','Sanguíneo','Pala','Galhetas','Jarra e bacia','Manustérgio'],CRED_NO=[['Lecionário','fica no ambão'],['Turíbulo','fica com o turiferário'],['Cruz processional','vai na procissão'],['Castiçais','ficam no altar']];
+function credGame(s,box){const items=[...CRED_OK.map(n=>({n,ok:1})),...CRED_NO.map(([n,w])=>({n,ok:0,w}))].sort(()=>Math.random()-.5);
+ box.innerHTML=`<p class="rub"><span class="ph">${s.mc?'Cerimoniário · ':''}${esc(s.ph)}</span>Monte a credência: marque tudo o que deve estar nela e toque em Conferir.</p><div id="opts" class="chk">${items.map((c,n)=>`<button class="opt" aria-pressed="false"><b>${n+1}</b><span>${esc(c.n)}</span></button>`).join('')}</div><div class="row"><button class="btn" id="conf">Conferir</button></div><div id="out"></div>`;
+ const out=box.querySelector('#out'),bs=[...box.querySelectorAll('.opt')];bs.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sfx('turn');});
+ box.querySelector('#conf').onclick=()=>{const sel=bs.map(b=>b.getAttribute('aria-pressed')==='true'),miss=items.filter((c,n)=>c.ok&&!sel[n]),extra=items.filter((c,n)=>!c.ok&&sel[n]),err=miss.length+extra.length;
+  if(err&&DIF()==='treino'){out.innerHTML='<p class="warn">'+err+(err===1?' item fora do lugar':' itens fora do lugar')+'. Tente de novo.</p>';sfx('bad');return;}
+  bs.forEach((b,n)=>{b.disabled=true;if(items[n].ok)b.classList.add('good');else if(sel[n])b.classList.add('bad');else b.classList.add('dim');});box.querySelector('#conf').hidden=true;
+  if(err){slip('cred',err);if(s.mc){st.mistM+=err;st.pausas++;}}else{award(150);st.F.credOk=1;if(s.mc)st.okM++;}
+  out.innerHTML=err?'<p class="warn">Faltou: '+esc(miss.map(c=>c.n).join(', ')||'nada')+'. Sobrou: '+esc(extra.map(c=>c.n+' ('+c.w+')').join(', ')||'nada')+'.</p>':'';
+  okBtn(out,s,err?'Credência conferida.':'✓ Credência completa!');};}
+function elevGame(s,box){const k=s.kind,lbl=k==='host'?'a hóstia':'o cálice';st.g=k==='host'?'elevHost':'elevChalice';st.elevMode={k,p:0};
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">Segure o botão para elevar ${lbl}, devagar, até o alto.</span></p><div class="meter"><i></i></div><div class="row"><button class="btn hold" id="hold">Segure para elevar</button><button class="btn" id="bellb" hidden>Sineta!</button><button class="btn" id="genu" hidden>Genufletir</button></div><div id="out"></div>`;
+ const hold=box.querySelector('#hold'),bellb=box.querySelector('#bellb'),genu=box.querySelector('#genu'),msg=box.querySelector('.msg'),bar=box.querySelector('.meter i');
+ let held=false,phase='up',topT=0,early=0,last=performance.now(),raf,bellOk=false;hold.focus({preventScroll:true});
+ const press=e=>{if(phase!=='up')return;if(e&&e.preventDefault)e.preventDefault();held=true;};
+ const rel=()=>{if(phase==='up'&&held&&st.elevMode&&st.elevMode.p>.08&&st.elevMode.p<1){early++;slip('elev');msg.textContent='Não solte antes: segure de novo até o alto.';}held=false;};
+ hold.onpointerdown=press;hold.onpointerup=rel;hold.onpointerleave=rel;hold.onpointercancel=rel;hold.oncontextmenu=e=>e.preventDefault();
+ hold.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)press();}};hold.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();rel();}};
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const em=st.elevMode;if(!em)return;
+  if(phase==='up'){em.p=clamp(em.p+(held?.45:-.7)*dt);if(em.p>=1){phase='top';topT=now;hold.hidden=true;bellb.hidden=false;bellb.focus({preventScroll:true});msg.textContent='Mostre ao povo. Toque a sineta agora!';}}
+  else if(phase==='top'){if(now-topT>1700*TOL()){if(!bellOk){slip('elev');msg.textContent='A sineta não tocou a tempo.';}phase='down';bellb.hidden=true;}}
+  else if(phase==='down'){em.p=clamp(em.p-.75*dt);if(em.p<=0){phase='genu';genu.hidden=false;genu.focus({preventScroll:true});msg.textContent='Deposite '+lbl+' e genuflita.';st.g=k==='host'?'holdHost':'holdChalice';}}
+  bar.style.width=(em.p*100)+'%';raf=requestAnimationFrame(loop);};
+ raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));
+ bellb.onclick=()=>{if(phase!=='top'||bellOk)return;bellOk=true;bell();award(50);bellb.hidden=true;msg.textContent='Sineta no tempo certo!';};
+ genu.onclick=()=>{genu.hidden=true;st.genu=performance.now();sfx('ok');award(early?40:100);st.elevMode=null;phase='done';if(!early&&bellOk)st.F.elevOk=(st.F.elevOk||0)+1;st.g='joined';
+  okBtn(box.querySelector('#out'),s,early?'Elevação feita. Da próxima vez, sem soltar antes.':'✓ Elevação reverente!');};}
+const COMM=[{t:'mao',d:'O fiel diz "Amém" e estende as mãos, uma sobre a outra.',o:['Colocar a hóstia na palma da mão','Dar a hóstia na boca','Dar só uma bênção']},
+ {t:'boca',d:'O fiel diz "Amém", inclina a cabeça e abre a boca.',o:['Dar a hóstia na boca','Colocar a hóstia na mão','Dar só uma bênção']},
+ {t:'crianca',d:'Uma criança se aproxima com os braços cruzados sobre o peito.',o:['Dar uma bênção, sem a hóstia','Dar a hóstia na boca','Seguir sem dizer nada à criança']},
+ {t:'leva',d:'O fiel recebe a hóstia na mão e começa a voltar para o banco sem comungar.',o:['Pedir com gentileza que comungue ali, diante de você','Deixar ir, sem dizer nada','Chamar a atenção dele em voz alta']}];
+const QC=['#6a3c96','#2f5fa8','#8a5a34','#c8202c','#3a9a48','#5c3c28','#4a4a5a'],QH=['#1d1a2b','#5c3c28','#8a8a9a','#c08a4e','#2c2440'];
+function commGame(s,box){const base=[COMM[0],COMM[1],COMM[0],COMM[2],COMM[1]].sort(()=>Math.random()-.5);base.splice(2+(Math.random()*3|0),0,COMM[3]);
+ const list=base.map((c,n)=>({...c,x:480,y:470+n*34,c:QC[n%QC.length],h:QH[(n*3)%QH.length],gone:false}));st.queue={list,i:0};st.g='holdHost';let i=0,errs=0;
+ const ask=()=>{panel.classList.remove('answered');const c=list[i];st.first=true;const opts=c.o.map((t,k)=>({t,k})).sort(()=>Math.random()-.5);
+  box.innerHTML=`<p class="rub"><span class="ph">Comunhão · ${i+1}/${list.length}</span>${esc(c.d)}</p><div id="opts">${opts.map((x,n)=>`<button class="opt" data-k="${x.k}"><b>${n+1}</b><span>${esc(x.t)}</span></button>`).join('')}</div><div id="out"></div>`;
+  if(c.t==='crianca'){say(pb);say(vb);}else{say(pb,'O Corpo de Cristo.');setTimeout(()=>{if(st.queue&&st.queue.i===i)say(vb,'<b>Povo</b>Amém.');},350);}
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;
+   if(+b.dataset.k===0){sfx('ok');award(st.first?60:20);box.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');
+    if(c.t==='crianca'){st.g='sign';say(pb,'<i>(abençoa a criança)</i>');setTimeout(()=>{if(st.queue)st.g='holdHost';},800);}else if(c.t==='leva')say(pb,'Por favor, comungue aqui.');
+    i++;st.queue.i=i;if(i<list.length)setTimeout(ask,800);else setTimeout(finish,800);}
+   else{errs++;slip('comm');st.first=false;shake(b);b.classList.add('bad');b.disabled=true;if(DIF()==='treino')box.querySelector('.opt[data-k="0"]').classList.add('hint');}});};
+ const finish=()=>{if(!errs)st.F.commOk=1;setTimeout(()=>{st.queue=null;},2500);st.g='joined';say(vb);
+  box.innerHTML=`<p class="rub"><span class="ph">Comunhão</span>${errs?'Fila atendida, com '+errs+(errs===1?' erro.':' erros.'):'Toda a fila atendida sem erros!'}</p><div id="out"></div>`;okBtn(box.querySelector('#out'),s,'✓ Todos comungaram.');};
+ ask();}
+function person(c,walk){const kid=c.t==='crianca',z=kid?.62:.86,b=walk&&!reduce?-Math.abs(Math.sin(performance.now()/110+c.x))*3:0;
+ cx.save();cx.translate(c.x,c.y+b);cx.scale(z,z);
+ cx.fillStyle='#2c2440';cx.fillRect(-12,-46,10,46);cx.fillRect(2,-46,10,46);cx.fillStyle='#140f1c';cx.fillRect(-13,-4,12,4);cx.fillRect(1,-4,12,4);
+ cx.fillStyle=c.c;cx.beginPath();cx.roundRect(-20,-108,40,64,8);cx.fill();
+ cx.fillStyle='#d9a47a';cx.beginPath();cx.arc(0,-122,12,0,7);cx.fill();cx.fillStyle=c.h;cx.beginPath();cx.arc(0,-123,12.5,0,7);cx.fill();
+ cx.restore();}
+function queueDraw(){const q=st.queue;if(!q)return;const k=reduce?1:.08;
+ q.list.map((c,n)=>{if(c.gone)return null;let tx,ty;if(n<q.i){tx=n%2?660:300;ty=476;}else{tx=480;ty=452+(n-q.i)*34;}const d=Math.hypot(tx-c.x,ty-c.y);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;if(n<q.i&&d<4)c.gone=true;return{c,d};})
+  .filter(Boolean).sort((a,b)=>a.c.y-b.c.y).forEach(({c,d})=>{if(c.y<600)person(c,d>3);});}
+const MINI={vest:vestGame,cred:credGame,elev:elevGame,comm:commGame};
+function next(){clearMini();st.i++;if(st.i>=st.steps.length)end();else show();}
 function end(){
- st.playing=false;st.g='sign';say(vb);say(pb,cfg.lang==='la'?'Ite, missa est.':'Ide em paz.');hud();music();sfx('end');progE.style.width='100%';
+ clearMini();st.playing=false;st.g='sign';say(vb);
+ const F=st.F,un=[],add=id=>{if(!SAVE.ach[id]){SAVE.ach[id]=Date.now();un.push(id);}};
+ if(st.color&&!SAVE.stats.cores.includes(st.color))SAVE.stats.cores.push(st.color);
+ SAVE.stats.missas=(Number(SAVE.stats.missas)||0)+1;SAVE.stats.best=Math.max(Number(SAVE.stats.best)||0,st.score);
+ add('primeira');if(!st.mist)add('perfeita');if(cfg.lang==='la')add('latim');if(cfg.ep===1)add('canon');if(AO())add('orientem');
+ if(F.vestOk)add('paramentos');if(F.credOk)add('credencia');if((F.elevOk||0)>=2)add('elevacao');if(INC()&&F.thurUsed&&!F.thur)add('incenso');
+ if(F.commOk)add('comunhao');if(F.evN&&!F.ev)add('sangue');if(cfg.mc==='1'&&!st.mistM)add('cerimoniario');if(SAVE.stats.cores.length>=5)add('ano');if(cfg.dif==='exig'&&st.mist<=3)add('exigente');
+ persist();setTimeout(()=>toast(un),900);
+ const AREAS={gest:'Gestos',vest:'Paramentação',cred:'Credência',elev:'Elevações',thur:'Turíbulo',comm:'Comunhão',ev:'Imprevistos',tempo:'Tempo esgotado'};
+ const areas=Object.keys(AREAS).filter(k=>F[k]).map(k=>AREAS[k]+': '+F[k]).join(' · ');say(pb,cfg.lang==='la'?'Ite, missa est.':'Ide em paz.');hud();music();sfx('end');progE.style.width='100%';
  const r=st.mist===0?'Celebração impecável. O sacristão está impressionado.':st.mist<=4?'Bela celebração, com pequenos tropeços que ninguém notou.':st.mist<=10?'O povo acompanhou bem. Vale rever o Missal antes do próximo domingo.':'Celebração cheia de improvisos. Hora de uma visita ao cerimoniário!';
  panel.className='dlg wide';
  panel.innerHTML=`<p class="ph">Ritos finais</p><p class="big">${cfg.lang==='la'?'Ite, missa est.':'Ide em paz.'}</p><p>${esc(r)}</p>
  <p><b>${st.score}</b> pontos · <b>${st.mist}</b> ${st.mist===1?'erro':'erros'}</p>${cfg.mc==='1'?`<p>Celebrante: <b>${st.mist-st.mistM}</b> ${st.mist-st.mistM===1?'erro':'erros'} · Cerimoniário: <b>${st.mistM}</b> ${st.mistM===1?'erro':'erros'} · Pausas constrangedoras: <b>${st.pausas}</b></p>`:''}
+ ${areas?`<p>Erros por área — ${esc(areas)}</p>`:''}${un.length?`<p>Novas conquistas: <b>${un.map(id=>esc(ACH.find(a=>a[0]===id)[1])).join(', ')}</b></p>`:''}
  <p class="note">${esc(st.day.n.replace(/^(um|o|a) /,''))} · Oração Eucarística ${esc(EP[cfg.ep].n)} · ${cfg.lang==='la'?'latim':'português'} · ${cfg.ori==='ao'?'ad orientem':'versus populum'}</p>
  <button class="btn" id="again">Celebrar de novo</button>`;
  document.getElementById('again').onclick=setup;
@@ -353,7 +513,7 @@ addEventListener('keydown',e=>{
  if((e.key==='v'||e.key==='V')&&!turnB.hidden&&!turnB.disabled){turnB.click();return;}
  if(e.key==='m'||e.key==='M'){musB.click();return;}
  if((e.key==='f'||e.key==='F')&&!fsB.hidden){fsB.click();return;}
- if(/^[1-5]$/.test(e.key)){const b=panel.querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click();}
+ if(/^[1-9]$/.test(e.key)){const b=panel.querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click();}
  if(e.key==='Enter'||e.key===' '){const n=document.getElementById('next')||document.getElementById('skip');if(n&&document.activeElement!==n){e.preventDefault();n.click();}}
 });
 
@@ -451,6 +611,7 @@ function altar(t){
  for(const x of [372,398,424,536,562,588]){
   cx.fillStyle='#d9b448';cx.fillRect(x-4,294,8,4);cx.fillStyle='#f6efe0';cx.fillRect(x-3,266,6,28);
   const f=reduce?1:1+Math.sin(t/140+x)*.15+Math.random()*.08;
+  if(st.fx==='vela'&&x===562){cx.fillStyle='#2c2440';cx.fillRect(x-1,250,2,6);continue;}
   const gg=cx.createRadialGradient(x,260,1,x,260,26);gg.addColorStop(0,'#ffd27a66');gg.addColorStop(1,'#ffd27a00');cx.fillStyle=gg;cx.fillRect(x-26,234,52,52);
   cx.fillStyle='#ffcf5a';cx.beginPath();cx.ellipse(x,258,4.5,9*f,0,0,7);cx.fill();
  }
@@ -472,17 +633,20 @@ function priest(t){
  else{const tgt=st.at==='altar'?(AO()?POS.ao:POS.vp):POS[st.at];
  const a=reduce?1:.06;P.x+=(tgt.x-P.x)*a;P.y+=(tgt.y-P.y)*a;P.s+=(tgt.s-P.s)*a;}
  P.sit=(P.sit||0)+((st.psit?1:0)-(P.sit||0))*(reduce?1:.1);
+ if(st.genu&&performance.now()-st.genu<800)bow=1.8;
  P.turn+=((back?1:0)-P.turn)*(reduce?1:.15);
- const hg=P.thur?G.thur:ch&&ch.g?G[ch.g]:G[st.g]||G.joined;for(let n=0;n<2;n++)for(let m=0;m<2;m++)P.h[n][m]+=(hg[n][m]-P.h[n][m])*(reduce?1:.12);
+ let hg=P.thur?G.thur:ch&&ch.g?G[ch.g]:G[st.g]||G.joined;
+ if(st.elevMode){const k=st.elevMode.k,a=G[k==='host'?'holdHost':'holdChalice'],b=G[k==='host'?'elevHost':'elevChalice'],p=ease(st.elevMode.p);hg=a.map((h,i)=>[lerp(h[0],b[i][0],p),lerp(h[1],b[i][1],p)]);}for(let n=0;n<2;n++)for(let m=0;m<2;m++)P.h[n][m]+=(hg[n][m]-P.h[n][m])*(reduce?1:.12);
  const sx=Math.max(.12,Math.abs(1-2*P.turn)),isBack=P.turn>.5,C=st.color?COL[st.color]:null,rom=cfg.vest==='rom',GD='#d9b448',GK='#8a5a34',sy=22*P.sit+8*bow;
  cx.save();cx.translate(P.x,P.y);cx.scale(P.s*sx,P.s);
  cx.fillStyle='#0005';cx.beginPath();cx.ellipse(0,2,34,6,0,0,7);cx.fill();
  const high=P.h[0][1]<-125||P.h[1][1]<-125||Math.abs(P.h[0][0])>30;
+ const VS=st.vestStage??2,SLV=(!st.color&&VS<2)?'#1d1a2b':'#f3efe6';
  const AG=[0,1].map(n=>{const sh=n?21:-21,[hx,hy]=P.h[n],f=.8;return{sh,hx,hy,ex:(sh+hx)/2+(sh<0?-8:8),ey:(-104+hy)/2+6,Ex:sh+(hx-sh)*f,Ey:-104+(hy+104)*f,sd:sh<0?-1:1};});
  const gothic=C&&!rom;
  const arms=(part='all')=>{for(const [n,sh] of [[0,-21],[1,21]]){const [hx,hy]=P.h[n],ex=(sh+hx)/2+(sh<0?-8:8),ey=(-104+hy)/2+6;
   cx.lineCap='round';
-  if(part!=='hands'){cx.strokeStyle='#f3efe6';cx.lineWidth=gothic?9:10;cx.beginPath();cx.moveTo(sh,-104);cx.quadraticCurveTo(ex,ey,hx,hy);cx.stroke();}
+  if(part!=='hands'){cx.strokeStyle=SLV;cx.lineWidth=gothic?9:10;cx.beginPath();cx.moveTo(sh,-104);cx.quadraticCurveTo(ex,ey,hx,hy);cx.stroke();}
   if(part!=='sleeves'){cx.fillStyle='#e2b48f';cx.beginPath();cx.arc(hx,hy,5,0,7);cx.fill();}}
   if(part==='sleeves')return;
   const m=[(P.h[0][0]+P.h[1][0])/2,(P.h[0][1]+P.h[1][1])/2];
@@ -499,13 +663,15 @@ function priest(t){
  if(isBack&&!high){cx.save();cx.translate(0,sy);arms();cx.restore();}
  if(isBack&&P.thur){cx.save();cx.translate(0,sy);const c=censer(P.h[1][0],P.h[1][1]-10,.6,t);emitAt({x:c.x,y:-140});cx.restore();}
  // alva (parte de baixo), com renda na romana
- cx.fillStyle='#f3efe6';cx.beginPath();cx.moveTo(-20,-62+sy);cx.lineTo(-25-4*P.sit,0);cx.lineTo(25+4*P.sit,0);cx.lineTo(20,-62+sy);cx.fill();
+ cx.fillStyle=SLV;cx.beginPath();cx.moveTo(-20,-62+sy);cx.lineTo(-25-4*P.sit,0);cx.lineTo(25+4*P.sit,0);cx.lineTo(20,-62+sy);cx.fill();
  if(rom&&C){cx.fillStyle='#ffffff';cx.fillRect(-25,-16,50,16);cx.fillStyle='#c8bfae';for(let x=-23;x<23;x+=6){cx.fillRect(x,-10,3,3);cx.fillRect(x+3,-5,2,2);}}
  cx.fillStyle='#1d1612';cx.beginPath();cx.ellipse(-9,0,7,3,0,0,7);cx.ellipse(9,0,7,3,0,0,7);cx.fill();
  cx.save();cx.translate(0,sy);
  if(!C){ // ainda sem casula: alva, amito e cíngulo
-  cx.fillStyle='#f3efe6';cx.beginPath();cx.moveTo(-14,-113);cx.lineTo(-27,-100);cx.lineTo(-23,-58);cx.lineTo(23,-58);cx.lineTo(27,-100);cx.lineTo(14,-113);cx.fill();
-  cx.fillStyle='#c8bfae';cx.fillRect(-23,-74,46,3);cx.fillRect(-3,-74,3,22);
+  cx.fillStyle=SLV;cx.beginPath();cx.moveTo(-14,-113);cx.lineTo(-27,-100);cx.lineTo(-23,-58);cx.lineTo(23,-58);cx.lineTo(27,-100);cx.lineTo(14,-113);cx.fill();
+  if(VS>=1){cx.fillStyle='#f3efe6';cx.beginPath();cx.moveTo(-17,-116);cx.lineTo(-26,-104);cx.lineTo(26,-104);cx.lineTo(17,-116);cx.fill();}
+  if(VS>=3){cx.fillStyle='#c8bfae';cx.fillRect(-23,-74,46,3);cx.fillRect(-3,-74,3,22);}
+  if(VS>=4&&st.vestColor){const sc=COL[st.vestColor];cx.fillStyle=sc[1];cx.fillRect(-11,-112,7,66);cx.fillRect(4,-112,7,66);cx.fillStyle='#d9b448';cx.fillRect(-11,-50,7,3);cx.fillRect(4,-50,7,3);}
  }else if(rom){ // casula romana (guitarra)
   if(!isBack){cx.fillStyle=C[1];cx.fillRect(-12,-52,8,26);cx.fillRect(4,-52,8,26);cx.fillStyle=GD;cx.fillRect(-12,-28,8,3);cx.fillRect(4,-28,8,3);cx.fillRect(-9,-40,2,8);cx.fillRect(-11,-37,6,2);cx.fillRect(7,-40,2,8);cx.fillRect(5,-37,6,2);}
   cx.beginPath();
@@ -686,7 +852,7 @@ function placeBubble(){if(!vb.hidden){const ov=getComputedStyle(panel).position=
 function frame(t){
  {const nx=document.getElementById('next');if(nx&&nx.disabled&&!st.pa){nx.disabled=false;nx.textContent=nx.dataset.l;}}
  cx.setTransform(LW/W,0,0,LH/H,0,-CAM*LH/H);scene(t);
- const behind=P.y<390;if(behind)drawPriest(t);altar(t);if(!behind)drawPriest(t);sprite(servers,t);sprite(mcer,t);sprite(lector,t);ambo();smoke();people();placeBubble();
+ const behind=P.y<390;if(behind)drawPriest(t);altar(t);if(!behind)drawPriest(t);sprite(servers,t);sprite(mcer,t);sprite(lector,t);sprite(queueDraw,t);ambo();smoke();people();placeBubble();
  cx.setTransform(1,0,0,1,0,0);quant();vx.imageSmoothingEnabled=false;
  {const cur=st.playing&&st.steps[st.i]||{};let fx=P.x;if(st.lector&&LR.x<990)fx=(P.x+LR.x)/2;if(cfg.mc==='1'&&cur.mc)fx=(P.x+MCA.x)/2;
   const tg=Math.min(LW-SW,Math.max(0,fx/W*LW-SW/2));CAMX+=(tg-CAMX)*(reduce||SW===LW?1:.08);
