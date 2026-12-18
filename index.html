@@ -207,8 +207,8 @@ const DAYS=[
  {n:'o Natal do Senhor',c:'Branco',gl:1,pf:'Prefácio do Natal'},
  {n:'a Solenidade de Cristo Rei',c:'Branco',gl:1,pf:'Prefácio de Cristo Rei'}];
 const CORES=['Verde','Roxo','Rosa','Vermelho','Branco'],FEM={Verde:'verde',Roxo:'roxa',Rosa:'rosa',Vermelho:'vermelha',Branco:'branca'};
-const cfg={ep:2,lang:'pt',ori:'vp',vest:'rom',inc:'1',mc:'1',dif:'normal'};
-const CFGOK={ep:[1,2,3,4],lang:['la','pt'],ori:['ao','vp'],vest:['rom'],inc:['1','0'],mc:['1','0'],dif:['treino','normal','exig']};
+const cfg={ep:2,lang:'pt',ori:'vp',vest:'got',inc:'1',mc:'1',dif:'normal'};
+const CFGOK={ep:[1,2,3,4],lang:['la','pt'],ori:['ao','vp'],vest:['got','rom'],inc:['1','0'],mc:['1','0'],dif:['treino','normal','exig']};
 const ACH=[['primeira','Primeira Missa','Termine uma Missa.'],['perfeita','Missa impecável','Termine sem nenhum erro.'],['latim','Lingua Latina','Termine com a Liturgia Eucarística em latim.'],['canon','Cânon Romano','Termine com a Oração Eucarística I.'],['orientem','Ad orientem','Termine celebrando ad orientem.'],['paramentos','Bem paramentado','Vista-se na ordem certa sem errar.'],['credencia','Credência perfeita','Monte a credência sem erros.'],['elevacao','Elevação reverente','Faça as duas elevações sem pressa e com a sineta no tempo certo.'],['incenso','Mestre do incenso','Acerte todos os ductos numa Missa com incenso.'],['comunhao','Ministro atento','Acerte toda a fila da comunhão.'],['sangue','Sangue-frio','Resolva todos os imprevistos de primeira.'],['cerimoniario','Cerimoniário impecável','Termine o modo cerimoniário sem erros do cerimoniário.'],['ano','Ano litúrgico','Celebre com as cinco cores litúrgicas.'],['exigente','Exigente','Termine no modo Exigente com no máximo 3 erros.']];
 let SAVE={stats:{missas:0,best:0,cores:[]},ach:{},cfg:null};
 try{const v=JSON.parse(localStorage.getItem('missa8-save')||'null');if(v&&typeof v==='object'){SAVE.stats={...SAVE.stats,...(v.stats||{})};SAVE.ach={...(v.ach||{})};SAVE.cfg=v.cfg||null;}}catch(_){}
@@ -328,6 +328,7 @@ function setup(){
  ${grp('Oração Eucarística','ep',[[1,'I · Cânon Romano'],[2,'II'],[3,'III'],[4,'IV']])}
  ${grp('Idioma da Liturgia Eucarística','lang',[['la','Latim'],['pt','Português']])}
  ${grp('Orientação no altar','ori',[['ao','Ad orientem'],['vp','Versus populum']])}
+ ${grp('Casula','vest',[['got','Gótica'],['rom','Romana']])}
  ${grp('Turíbulo','inc',[['1','Com incenso'],['0','Sem incenso']])}
  ${grp('Funções do cerimoniário','mc',[['1','Sim'],['0','Não']])}
  ${grp('Dificuldade','dif',[['treino','Treino'],['normal','Normal'],['exig','Exigente']])}</div>
@@ -795,13 +796,13 @@ function priest(t){
  P.turn+=((back?1:0)-P.turn)*(reduce?1:.15);
  let hg=P.thur?G.thur:ch&&ch.g?G[ch.g]:G[st.g]||G.joined;
  if(st.elevMode){const k=st.elevMode.k,a=G[k==='host'?'holdHost':'holdChalice'],b=G[k==='host'?'elevHost':'elevChalice'],p=ease(st.elevMode.p);hg=a.map((h,i)=>[lerp(h[0],b[i][0],p),lerp(h[1],b[i][1],p)]);}for(let n=0;n<2;n++)for(let m=0;m<2;m++)P.h[n][m]+=(hg[n][m]-P.h[n][m])*(reduce?1:.12);
- const sx=Math.max(.12,Math.abs(1-2*P.turn)),isBack=P.turn>.5,C=st.color?COL[st.color]:null,rom=true,GD='#d9b448',GK='#8a5a34',sy=22*P.sit+8*bow;
+ const sx=Math.max(.12,Math.abs(1-2*P.turn)),isBack=P.turn>.5,C=st.color?COL[st.color]:null,rom=cfg.vest==='rom',GD='#d9b448',GK='#8a5a34',sy=22*P.sit+8*bow;
  cx.save();cx.translate(P.x,P.y);cx.scale(P.s*sx,P.s);
  cx.fillStyle='#0005';cx.beginPath();cx.ellipse(0,2,34,6,0,0,7);cx.fill();
  const high=P.h[0][1]<-125||P.h[1][1]<-125||Math.abs(P.h[0][0])>30;
  const VS=st.vestStage??2,SLV=(!st.color&&VS<2)?'#1d1a2b':'#f3efe6';
  const AG=[0,1].map(n=>{const sh=n?21:-21,[hx,hy]=P.h[n],f=.8;return{sh,hx,hy,ex:(sh+hx)/2+(sh<0?-1:1)*(hy<-150?5:hy<-125?(Math.abs(hx)>25?6:20):8),ey:(-104+hy)/2+6,Ex:sh+(hx-sh)*f,Ey:-104+(hy+104)*f,sd:sh<0?-1:1};});
- const gothic=false;
+ const gothic=C&&!rom;let gPost=null;
  const arms=(part='all')=>{for(const [n,sh] of [[0,-21],[1,21]]){const [hx,hy]=P.h[n],ex=(sh+hx)/2+(sh<0?-1:1)*(hy<-150?5:hy<-125?(Math.abs(hx)>25?6:20):8),ey=(-104+hy)/2+6;
   cx.lineCap='round';
   if(part!=='hands'){cx.strokeStyle=SLV;cx.lineWidth=gothic?9:10;cx.beginPath();cx.moveTo(sh,-104);cx.quadraticCurveTo(ex,ey,hx,hy);cx.stroke();}
@@ -817,7 +818,7 @@ function priest(t){
   if(st.g==='elevBoth'){paten(P.h[0][0],P.h[0][1]-4);host(P.h[0][0],P.h[0][1]-8,6);chalice(P.h[1][0],P.h[1][1]+4,1);}
  };
  const grad=()=>{const g=cx.createLinearGradient(-48,0,48,0);g.addColorStop(0,C[0]);g.addColorStop(.5,C[1]);g.addColorStop(1,C[0]);return g;};
- if(isBack&&!high){cx.save();cx.translate(0,sy);arms();cx.restore();}
+ if(isBack&&!high&&!gothic){cx.save();cx.translate(0,sy);arms();cx.restore();}
  if(isBack&&P.thur){cx.save();cx.translate(0,sy);const c=censer(P.h[1][0],P.h[1][1]-10,.6,t);emitAt({x:c.x,y:-140});cx.restore();}
  // alva (parte de baixo), com renda na romana
  cx.fillStyle=SLV;cx.beginPath();cx.moveTo(-20,-62+sy);cx.lineTo(-25-4*P.sit,0);cx.lineTo(25+4*P.sit,0);cx.lineTo(20,-62+sy);cx.fill();
@@ -838,11 +839,84 @@ function priest(t){
   cx.fillStyle=GD;cx.fillRect(-6,-109,12,isBack?64:61);cx.fillStyle=GK;cx.fillRect(-1.5,-106,3,isBack?58:55);
   if(isBack){cx.fillStyle=GD;cx.fillRect(-22,-98,44,11);cx.fillStyle=GK;cx.fillRect(-19,-93.5,38,3);}
   else{cx.fillStyle=GK;cx.fillRect(-4,-98,8,2);}
+ }else{ // casula gótica, desenhada do zero: o tecido cai dos ombros sobre os braços e pende deles
+  const UA=27,FA=25,HEM=-24,TH=7,cl2=(v,a,b)=>Math.min(b,Math.max(a,v)),nrm=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l};};
+  const side=n=>{const sd=n?1:-1,S={x:sd*21,y:-104};let H={x:P.h[n][0],y:P.h[n][1]};
+   let dx=H.x-S.x,dy=H.y-S.y,d=Math.hypot(dx,dy)||1;const mx=UA+FA-.5;if(d>mx){dx*=mx/d;dy*=mx/d;d=mx;H={x:S.x+dx,y:S.y+dy};}
+   const a=Math.acos(cl2((UA*UA+d*d-FA*FA)/(2*UA*d),-1,1)),b=Math.atan2(dy,dx);
+   const e1={x:S.x+UA*Math.cos(b+a),y:S.y+UA*Math.sin(b+a)},e2={x:S.x+UA*Math.cos(b-a),y:S.y+UA*Math.sin(b-a)};
+   let E=(sd*e1.x+.6*e1.y)>(sd*e2.x+.6*e2.y)?e1:e2;
+   const el=clamp((-H.y-128)/16); // elevação: cotovelos abertos na altura dos ombros
+   E={x:lerp(E.x,sd*29,el),y:lerp(E.y,-106,el)};
+   const f=nrm(H.x-E.x,H.y-E.y),o=sd*f.x,up=Math.max(0,-f.y);
+   const inw=sd*(H.x-E.x)<(up>.5?-10:-2),c=inw?.3*(1-el):(.3+.55*clamp(o+up*.9+.2))*(1-el); // quanto do antebraço o tecido cobre
+   const D={x:E.x+(H.x-E.x)*c,y:E.y+(H.y-E.y)*c},W={x:H.x-f.x*5,y:H.y-f.y*5};
+   const pick=(nx,ny)=>{let p={x:nx,y:ny};if(-p.y-sd*p.x*.6<0)p={x:-p.x,y:-p.y};return p;}; // normal "de cima/de dentro"
+   const pf=pick(-f.y,f.x),ua=nrm(E.x-S.x,E.y-S.y),pu=(()=>{let p={x:-ua.y,y:ua.x};if(sd*p.x-p.y*.3<0)p={x:-p.x,y:-p.y};return p;})(); // lado de fora do braço
+   const ST={x:sd*25,y:-109},ET={x:E.x+pu.x*TH,y:E.y+pu.y*TH},EO={x:E.x+sd*(TH+2),y:E.y+4};
+   const raisedF=D.y<E.y-4,outw=c>.06&&!inw;
+   const DA={x:D.x+pf.x*TH,y:D.y+pf.y*TH},DB={x:D.x-pf.x*TH,y:D.y-pf.y*TH};
+   const ops=[['q',sd*20,-119,ST.x,ST.y]];
+   if(raisedF&&outw)ops.push(['q',(ST.x+DA.x)/2,Math.min(ST.y,DA.y)-2,DA.x,DA.y]);
+   else{ops.push(['q',(S.x+E.x)/2+pu.x*(TH+2),(S.y+E.y)/2+pu.y*(TH+2),ET.x,ET.y]);if(outw)ops.push(['q',E.x+pf.x*(TH+1)+sd*2,E.y+pf.y*(TH+1),DA.x,DA.y]);}
+   let DS;if(outw){ops.push(['l',DB.x,DB.y]);DS=DB;}else{ops.push(['q',E.x+sd*(TH+4),E.y-2,EO.x,EO.y]);DS=EO;}
+   const wx=Math.max(Math.abs(DS.x),Math.abs(EO.x))+2,lift=clamp((-DS.y-96)/26);
+   ops.push(['c',sd*wx,DS.y+(HEM-DS.y)*(.62-lift*.2),sd*Math.max(24,wx*(.85-lift*.3)),HEM+1-lift*4,0,HEM]);
+   return{sd,S,E,H,D,W,f,c,el,raisedF,outw,DS,DA,DB,EO,ops,wx};};
+  const L=side(0),R=side(1);
+  const path=()=>{cx.beginPath();cx.moveTo(-11,-117);
+   for(const p of L.ops)p[0]==='q'?cx.quadraticCurveTo(p[1],p[2],p[3],p[4]):p[0]==='l'?cx.lineTo(p[1],p[2]):cx.bezierCurveTo(p[1],p[2],p[3],p[4],p[5],p[6]);
+   const pts=[[11,-117]];for(const p of R.ops)pts.push(p[0]==='c'?[p[5],p[6]]:p[0]==='q'?[p[3],p[4]]:[p[1],p[2]]);
+   for(let k=R.ops.length-1;k>=0;k--){const p=R.ops[k],to=pts[k];p[0]==='q'?cx.quadraticCurveTo(p[1],p[2],to[0],to[1]):p[0]==='l'?cx.lineTo(to[0],to[1]):cx.bezierCurveTo(p[3],p[4],p[1],p[2],to[0],to[1]);}
+   cx.closePath();};
+  // antebraço com a manga larga da alva e o punho de renda
+  const fore=q=>{const {sd,D,W,f,E}=q;if(q.c>.8)return;
+   if(q.el>.5){const e=E,W2={x:W.x+(e.x-W.x)*.22,y:W.y+(e.y-W.y)*.22};cx.fillStyle='#f3efe6';cx.strokeStyle='#b9ae9a';cx.lineWidth=1.3;cx.beginPath();
+    cx.moveTo(W2.x+sd*3,W2.y-3);cx.lineTo(e.x+sd*4,e.y-6);cx.quadraticCurveTo(e.x+sd*8,e.y+10,e.x+sd*5,e.y+26);
+    cx.lineTo(e.x-sd*10,e.y+15);cx.quadraticCurveTo(W2.x+sd*2,e.y-4,W2.x-sd*3,W2.y+4);cx.closePath();cx.fill();cx.stroke();
+    cx.beginPath();cx.moveTo((e.x+W.x)/2,(e.y+W.y)/2+4);cx.quadraticCurveTo(e.x-sd*2,e.y+6,e.x-sd*3,e.y+18);cx.stroke();
+    cx.strokeStyle='#e2b48f';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(W.x,W.y);cx.lineTo(W2.x,W2.y);cx.stroke();return;}
+   const nx=-f.y,ny=f.x,hang=q.raisedF?Math.max(0,f.x*sd)*6:9;
+   cx.fillStyle='#f3efe6';cx.strokeStyle='#b9ae9a';cx.lineWidth=1.2;cx.beginPath();
+   const w0=6,w1=4.5;let a1={x:D.x+nx*w0,y:D.y+ny*w0},a2={x:W.x+nx*w1,y:W.y+ny*w1},b1={x:D.x-nx*w0,y:D.y-ny*w0},b2={x:W.x-nx*w1,y:W.y-ny*w1};
+   if(a1.y>b1.y){[a1,b1]=[b1,a1];[a2,b2]=[b2,a2];} // 'a' é o lado de cima
+   cx.moveTo(a1.x,a1.y);cx.lineTo(a2.x,a2.y);cx.lineTo(b2.x,b2.y+1);cx.quadraticCurveTo((b1.x+b2.x)/2,Math.max(b1.y,b2.y)+hang+4,b1.x,b1.y+hang);cx.closePath();cx.fill();cx.stroke();
+      cx.fillStyle='#ffffff';cx.beginPath();cx.ellipse(W.x,W.y,5.5,4.5,Math.atan2(f.y,f.x)+Math.PI/2,0,7);cx.fill();
+   cx.fillStyle='#c8bfae';cx.fillRect(W.x-2.5,W.y-.5,1.5,1.5);cx.fillRect(W.x+1,W.y-2,1.5,1.5);
+   if(!q.outw){cx.fillStyle=C[0]+'99';cx.beginPath();cx.ellipse(D.x,D.y-1,5,2.5,Math.atan2(f.y,f.x)+Math.PI/2,Math.PI,2*Math.PI);cx.fill();}};
+  if(isBack)for(const q of [L,R])if(q.H.y<q.E.y-4)fore(q);
+  path();let g=cx.createLinearGradient(-60,0,60,0);g.addColorStop(0,C[0]);g.addColorStop(.25,C[1]);g.addColorStop(.5,C[2]);g.addColorStop(.75,C[1]);g.addColorStop(1,C[0]);cx.fillStyle=g;cx.fill();
+  cx.save();path();cx.clip();
+  // damasco discreto
+  cx.fillStyle=C[2]+'26';for(let y=-112;y<HEM;y+=10)for(let x=-60+((y/10|0)%2)*5;x<60;x+=10){cx.fillRect(x,y,2,2);cx.fillRect(x-2,y+2,2,2);cx.fillRect(x+2,y+2,2,2);cx.fillRect(x,y+4,2,2);}
+  g=cx.createLinearGradient(0,-130,0,HEM);g.addColorStop(0,'#ffffff18');g.addColorStop(.6,'#00000000');g.addColorStop(1,'#00000038');cx.fillStyle=g;cx.fillRect(-90,-140,180,140);
+  const fold=(x0,y0,x1,y1,x2,y2,w)=>{cx.strokeStyle=C[0]+'cc';cx.lineWidth=w||2.4;cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(x1,y1,x2,y2);cx.stroke();cx.strokeStyle=C[2]+'88';cx.lineWidth=1;cx.beginPath();cx.moveTo(x0+1.5,y0);cx.quadraticCurveTo(x1+1.5,y1,x2+1.5,y2);cx.stroke();};
+  for(const q of [L,R]){const sd=q.sd;
+   fold(sd*22,-100,sd*30,-70,sd*20,HEM+4); // dobra que cai do ombro
+   fold(q.DS.x-sd*3,q.DS.y+6,sd*(q.wx-2),(q.DS.y+HEM)/2,sd*q.wx*.62,HEM+3); // tecido pendendo do braço
+   if(!q.outw&&!isBack){fold(q.EO.x-sd*2,q.EO.y-4,(q.E.x+q.D.x)/2,q.E.y+2,q.D.x,q.D.y+2,2);fold(q.D.x,q.D.y+5,q.D.x+sd*3,q.D.y+30,sd*14,HEM+2,2);}}
+  if(L.raisedF&&R.raisedF&&L.outw&&R.outw)for(let k=0;k<3;k++){const yy=Math.max(L.DA.y,R.DA.y)+8+k*16;fold(L.DA.x+6,yy-6,0,yy+18+k*6,R.DA.x-6,yy-6,2);} // caimento entre os braços abertos
+  cx.restore();
+  // faixa (sebasta): coluna na frente, Y com cruz atrás
+  const BAND=st.color==='Branco'?'#9c1f2a':st.color==='Vermelho'?'#e0b54e':GD,BK=st.color==='Branco'?'#e0b54e':GK;
+  cx.save();path();cx.clip();cx.lineCap='butt';
+  cx.strokeStyle=BAND;cx.lineWidth=13;cx.beginPath();
+  if(isBack){cx.moveTo(-30,-118);cx.lineTo(0,-96);cx.lineTo(30,-118);cx.moveTo(0,-96);}else cx.moveTo(0,-118);
+  cx.lineTo(0,HEM+2);cx.stroke();cx.strokeStyle=BK;cx.lineWidth=1.5;
+  for(const s of [-5.5,5.5]){cx.beginPath();cx.moveTo(s,isBack?-96+Math.abs(s):-118);cx.lineTo(s,HEM+2);cx.stroke();}
+  cx.fillStyle=BK;const crs=(x,y,r)=>{cx.fillRect(x-1,y-r,2,2*r);cx.fillRect(x-r,y-1,2*r,2);cx.fillRect(x-r,y-2,2,4);cx.fillRect(x+r-2,y-2,2,4);cx.fillRect(x-2,y-r,4,2);cx.fillRect(x-2,y+r-2,4,2);};
+  if(isBack)crs(0,-100,5);for(let y=isBack?-78:-96;y<HEM-6;y+=18)crs(0,y,3.5);
+  cx.restore();
+  cx.strokeStyle=GD;cx.lineWidth=2.5;path();cx.stroke();
+  // gola arredondada
+  cx.strokeStyle=BAND;cx.lineWidth=5;cx.beginPath();cx.ellipse(0,-116,13,4.5,0,isBack?Math.PI:0,isBack?2*Math.PI:Math.PI);cx.stroke();cx.strokeStyle=BK;cx.lineWidth=1;cx.stroke();
+  if(!isBack)gPost=()=>{for(const q of [L,R])fore(q);};
  }
  cx.fillStyle='#f3efe6';cx.fillRect(-9,-116,18,6);
  cx.fillStyle='#e2b48f';cx.beginPath();cx.arc(0,-125,13,0,7);cx.fill();
  cx.fillStyle='#4a3426';cx.beginPath();if(isBack)cx.arc(0,-126,13.5,0,7);else cx.arc(0,-129,13.5,Math.PI*1.05,Math.PI*1.95);cx.fill();
  if(!isBack){cx.fillStyle='#2a1d14';cx.fillRect(-6,-126,3,3);cx.fillRect(3,-126,3,3);}
+ if(gPost)gPost();
  if(!isBack||high)arms(gothic?'hands':'all');
  if(P.thur&&!isBack){const c=censer(P.h[1][0],P.h[1][1],.9,t);emitAt(c);}
  cx.restore();cx.restore();
