@@ -207,8 +207,8 @@ const DAYS=[
  {n:'o Natal do Senhor',c:'Branco',gl:1,pf:'Prefácio do Natal'},
  {n:'a Solenidade de Cristo Rei',c:'Branco',gl:1,pf:'Prefácio de Cristo Rei'}];
 const CORES=['Verde','Roxo','Rosa','Vermelho','Branco'],FEM={Verde:'verde',Roxo:'roxa',Rosa:'rosa',Vermelho:'vermelha',Branco:'branca'};
-const cfg={ep:2,lang:'pt',ori:'vp',vest:'got',inc:'1',mc:'1',dif:'normal'};
-const CFGOK={ep:[1,2,3,4],lang:['la','pt'],ori:['ao','vp'],vest:['got','rom'],inc:['1','0'],mc:['1','0'],dif:['treino','normal','exig']};
+const cfg={ep:2,lang:'pt',ori:'vp',vest:'rom',inc:'1',mc:'1',dif:'normal'};
+const CFGOK={ep:[1,2,3,4],lang:['la','pt'],ori:['ao','vp'],vest:['rom'],inc:['1','0'],mc:['1','0'],dif:['treino','normal','exig']};
 const ACH=[['primeira','Primeira Missa','Termine uma Missa.'],['perfeita','Missa impecável','Termine sem nenhum erro.'],['latim','Lingua Latina','Termine com a Liturgia Eucarística em latim.'],['canon','Cânon Romano','Termine com a Oração Eucarística I.'],['orientem','Ad orientem','Termine celebrando ad orientem.'],['paramentos','Bem paramentado','Vista-se na ordem certa sem errar.'],['credencia','Credência perfeita','Monte a credência sem erros.'],['elevacao','Elevação reverente','Faça as duas elevações sem pressa e com a sineta no tempo certo.'],['incenso','Mestre do incenso','Acerte todos os ductos numa Missa com incenso.'],['comunhao','Ministro atento','Acerte toda a fila da comunhão.'],['sangue','Sangue-frio','Resolva todos os imprevistos de primeira.'],['cerimoniario','Cerimoniário impecável','Termine o modo cerimoniário sem erros do cerimoniário.'],['ano','Ano litúrgico','Celebre com as cinco cores litúrgicas.'],['exigente','Exigente','Termine no modo Exigente com no máximo 3 erros.']];
 let SAVE={stats:{missas:0,best:0,cores:[]},ach:{},cfg:null};
 try{const v=JSON.parse(localStorage.getItem('missa8-save')||'null');if(v&&typeof v==='object'){SAVE.stats={...SAVE.stats,...(v.stats||{})};SAVE.ach={...(v.ach||{})};SAVE.cfg=v.cfg||null;}}catch(_){}
@@ -328,7 +328,6 @@ function setup(){
  ${grp('Oração Eucarística','ep',[[1,'I · Cânon Romano'],[2,'II'],[3,'III'],[4,'IV']])}
  ${grp('Idioma da Liturgia Eucarística','lang',[['la','Latim'],['pt','Português']])}
  ${grp('Orientação no altar','ori',[['ao','Ad orientem'],['vp','Versus populum']])}
- ${grp('Casula','vest',[['got','Gótica'],['rom','Romana']])}
  ${grp('Turíbulo','inc',[['1','Com incenso'],['0','Sem incenso']])}
  ${grp('Funções do cerimoniário','mc',[['1','Sim'],['0','Não']])}
  ${grp('Dificuldade','dif',[['treino','Treino'],['normal','Normal'],['exig','Exigente']])}</div>
@@ -565,7 +564,7 @@ function quant(g=cx){const im=g.getImageData(0,0,LW,LH),d=new Uint32Array(im.dat
  g.putImageData(im,0,0);}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const POS={frente:{x:480,y:404,s:1},lav:{x:598,y:406,s:1.02},sac:{x:400,y:412,s:1.05},cadeira:{x:165,y:398,s:.92},ambao:{x:796,y:380,s:.92},vp:{x:480,y:362,s:1},ao:{x:480,y:394,s:1}};
-const G={thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-46,-122],[46,-122]],extend:[[-16,-74],[16,-74]],elevHost:[[-5,-158],[5,-158]],elevChalice:[[-6,-155],[6,-155]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[40,-138]],fraction:[[-11,-96],[11,-96]]};
+const G={thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-44,-114],[44,-114]],extend:[[-16,-74],[16,-74]],elevHost:[[-6,-152],[6,-152]],elevChalice:[[-7,-148],[7,-148]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[30,-134]],fraction:[[-11,-96],[11,-96]]};
 const P={x:165,y:398,s:.92,turn:0,h:[[-4,-82],[4,-82]]};
 const crowd=Array.from({length:14},(_,n)=>({row:n<7?0:1,x:(n%7)*140+(n<7?40:105)+(n*37%23),c:['#2a2230','#30262a','#262b33','#33282e'][n%4],lag:.04+(n*13%7)/120,off:22}));
 const OFF={stand:0,sit:22,kneel:34};
@@ -796,13 +795,13 @@ function priest(t){
  P.turn+=((back?1:0)-P.turn)*(reduce?1:.15);
  let hg=P.thur?G.thur:ch&&ch.g?G[ch.g]:G[st.g]||G.joined;
  if(st.elevMode){const k=st.elevMode.k,a=G[k==='host'?'holdHost':'holdChalice'],b=G[k==='host'?'elevHost':'elevChalice'],p=ease(st.elevMode.p);hg=a.map((h,i)=>[lerp(h[0],b[i][0],p),lerp(h[1],b[i][1],p)]);}for(let n=0;n<2;n++)for(let m=0;m<2;m++)P.h[n][m]+=(hg[n][m]-P.h[n][m])*(reduce?1:.12);
- const sx=Math.max(.12,Math.abs(1-2*P.turn)),isBack=P.turn>.5,C=st.color?COL[st.color]:null,rom=cfg.vest==='rom',GD='#d9b448',GK='#8a5a34',sy=22*P.sit+8*bow;
+ const sx=Math.max(.12,Math.abs(1-2*P.turn)),isBack=P.turn>.5,C=st.color?COL[st.color]:null,rom=true,GD='#d9b448',GK='#8a5a34',sy=22*P.sit+8*bow;
  cx.save();cx.translate(P.x,P.y);cx.scale(P.s*sx,P.s);
  cx.fillStyle='#0005';cx.beginPath();cx.ellipse(0,2,34,6,0,0,7);cx.fill();
  const high=P.h[0][1]<-125||P.h[1][1]<-125||Math.abs(P.h[0][0])>30;
  const VS=st.vestStage??2,SLV=(!st.color&&VS<2)?'#1d1a2b':'#f3efe6';
  const AG=[0,1].map(n=>{const sh=n?21:-21,[hx,hy]=P.h[n],f=.8;return{sh,hx,hy,ex:(sh+hx)/2+(sh<0?-1:1)*(hy<-150?5:hy<-125?(Math.abs(hx)>25?6:20):8),ey:(-104+hy)/2+6,Ex:sh+(hx-sh)*f,Ey:-104+(hy+104)*f,sd:sh<0?-1:1};});
- const gothic=C&&!rom;let elevSl=null;
+ const gothic=false;
  const arms=(part='all')=>{for(const [n,sh] of [[0,-21],[1,21]]){const [hx,hy]=P.h[n],ex=(sh+hx)/2+(sh<0?-1:1)*(hy<-150?5:hy<-125?(Math.abs(hx)>25?6:20):8),ey=(-104+hy)/2+6;
   cx.lineCap='round';
   if(part!=='hands'){cx.strokeStyle=SLV;cx.lineWidth=gothic?9:10;cx.beginPath();cx.moveTo(sh,-104);cx.quadraticCurveTo(ex,ey,hx,hy);cx.stroke();}
@@ -839,59 +838,11 @@ function priest(t){
   cx.fillStyle=GD;cx.fillRect(-6,-109,12,isBack?64:61);cx.fillStyle=GK;cx.fillRect(-1.5,-106,3,isBack?58:55);
   if(isBack){cx.fillStyle=GD;cx.fillRect(-22,-98,44,11);cx.fillStyle=GK;cx.fillRect(-19,-93.5,38,3);}
   else{cx.fillStyle=GK;cx.fillRect(-4,-98,8,2);}
- }else{ // casula gótica: o tecido cobre o braço inteiro até o pulso; só o punho da alva e a mão aparecem
-  const HC=-6,UA=29,FA=25;
-  const ik=(sd,hx,hy)=>{const sx=sd*21,sy=-104;let dx=hx-sx,dy=hy-sy,d=Math.hypot(dx,dy)||1;const mx=UA+FA-.5;if(d>mx){dx*=mx/d;dy*=mx/d;d=mx;}
-   const A=Math.acos(Math.max(-1,Math.min(1,(UA*UA+d*d-FA*FA)/(2*UA*d)))),b0=Math.atan2(dy,dx);
-   const c1={x:sx+UA*Math.cos(b0+A),y:sy+UA*Math.sin(b0+A)},c2={x:sx+UA*Math.cos(b0-A),y:sy+UA*Math.sin(b0-A)};
-   return{e:(sd*c1.x>sd*c2.x)?c1:c2,h:{x:sx+dx,y:sy+dy}};};
-  const geo=[0,1].map(n=>{const sd=n?1:-1,[hx0,hy0]=P.h[n],k0=clamp((-hy0-112)/34),ELV=hy0<-126&&Math.abs(hx0)<15,{e:e0,h}=ik(sd,hx0,hy0),e=ELV?{x:sd*(21+6*k0),y:-104+2*k0}:e0,ux=h.x-e.x,uy=h.y-e.y,ul=Math.hypot(ux,uy)||1,u={x:ux/ul,y:uy/ul};
-   let p={x:-u.y,y:u.x};if(sd*p.x<0)p={x:-p.x,y:-p.y};
-   const W={x:h.x-u.x*5,y:h.y-u.y*5},el=h.y<-126&&Math.abs(h.x)<15,raised=!el&&h.y<-100,lift=raised?clamp((-e.y-88)/40):0;
-   const far=el?Math.abs(e.x)+4:Math.max(Math.abs(e.x)+8,raised?Math.abs(W.x)+6:0);
-   return{sd,e,h,u,p,W,el,raised,far,hsx:sd*(el?far+5:Math.max(40,far+6)),hsy:-20-lift*10};});
-  const [L,R]=geo;
-  const half=q=>{const sd=q.sd,P=[['q',sd*22,-118,sd*26,-106]],e=q.e,p=q.p,W=q.W;
-   if(q.el){P[0]=['q',sd*19,-120,e.x-sd*3,e.y-6];P.push(['q',e.x+sd*5,e.y-6,e.x+sd*6,e.y+2]);}
-   else if(q.raised){P.push(['q',e.x-p.x*6,e.y-p.y*6,W.x-p.x*6,W.y-p.y*6]);P.push(['l',W.x+p.x*6+q.u.x,W.y+p.y*6+q.u.y]);P.push(['q',e.x+p.x*8,e.y+p.y*8,e.x+sd*8,e.y+6]);}
-   else{P.push(['q',sd*31,-104,e.x+sd*7,e.y-3]);P.push(['l',e.x+sd*8,e.y+4]);}
-   const st=P[P.length-1],sx=st[0]==='q'?st[3]:st[1],sy=st[0]==='q'?st[4]:st[2];P.push(q.el?['l',q.hsx,q.hsy]:['q',sd*(q.far+8),(sy+q.hsy)/2,q.hsx,q.hsy]);return P;};
-  const path=()=>{cx.beginPath();cx.moveTo(-11,-117);for(const p of half(L))p[0]==='q'?cx.quadraticCurveTo(p[1],p[2],p[3],p[4]):cx.lineTo(p[1],p[2]);
-   cx.bezierCurveTo(L.hsx*.55,HC+7,R.hsx*.55,HC+7,R.hsx,R.hsy);
-   const rp=half(R),pts=[[11,-117],...rp.map(p=>p[0]==='q'?[p[3],p[4]]:[p[1],p[2]])];
-   for(let k=rp.length-1;k>=0;k--){const p=rp[k],to=pts[k];p[0]==='q'?cx.quadraticCurveTo(p[1],p[2],to[0],to[1]):cx.lineTo(to[0],to[1]);}
-   cx.closePath();};
-  // mangas da alva por baixo do tecido (só aparecem onde a casula não cobre)
-  cx.lineCap='round';cx.lineJoin='round';
-  for(const q of geo){if(q.el||(isBack&&!q.raised))continue;cx.strokeStyle='#f3efe6';cx.lineWidth=11;cx.beginPath();cx.moveTo(q.sd*21,-104);cx.lineTo(q.e.x,q.e.y);cx.lineTo(q.W.x,q.W.y);cx.stroke();}
-  path();let g=cx.createLinearGradient(-56,0,56,0);g.addColorStop(0,C[0]);g.addColorStop(.22,C[1]);g.addColorStop(.5,C[2]);g.addColorStop(.78,C[1]);g.addColorStop(1,C[0]);cx.fillStyle=g;cx.fill();
-  cx.save();path();cx.clip();
-  g=cx.createLinearGradient(0,-150,0,0);g.addColorStop(0,'#ffffff14');g.addColorStop(.55,'#00000000');g.addColorStop(1,'#00000030');cx.fillStyle=g;cx.fillRect(-90,-190,180,200);
-  const fold=(x0,y0,cx1,cy1,x1,y1,w)=>{cx.strokeStyle=C[0];cx.lineWidth=w||2.6;cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(cx1,cy1,x1,y1);cx.stroke();cx.strokeStyle=C[2]+'99';cx.lineWidth=1;cx.beginPath();cx.moveTo(x0-1.5,y0-1.5);cx.quadraticCurveTo(cx1-1.5,cy1-1.5,x1-1.5,y1-1.5);cx.stroke();};
-  if(L.raised&&R.raised)for(let k=0;k<2;k++)fold(L.e.x*.75,L.e.y+6+k*22,0,L.e.y+40+k*30,R.e.x*.75,R.e.y+6+k*22);
-  for(const q of geo){const sd=q.sd;fold(sd*19,-98,sd*24,-52,sd*13,HC+3);
-   fold(q.e.x+sd*3,q.e.y+10,sd*(q.far+2),(q.e.y+q.hsy)/2,q.hsx*.74,q.hsy+5);
-   if(q.raised)fold(q.W.x-q.p.x*7,q.W.y+10,q.e.x-sd*4,q.e.y+4,sd*16,q.e.y+40,2);
-   if(!q.raised&&!q.el){cx.strokeStyle=C[0];cx.lineWidth=3;cx.beginPath();cx.moveTo(q.e.x,q.e.y+2);cx.quadraticCurveTo((q.e.x+q.W.x)/2,(q.e.y+q.W.y)/2+6,q.W.x+sd*4,q.W.y+4);cx.stroke();
-    fold(q.e.x-sd*2,q.e.y+10,sd*14,q.e.y+20,q.W.x+sd*6,q.W.y+14,2);}}
-  cx.restore();
-  cx.strokeStyle=GD;cx.lineWidth=3;path();cx.stroke();
-  cx.lineCap='butt';cx.strokeStyle=GD;cx.lineWidth=10;cx.beginPath();cx.moveTo(-17,-113);cx.lineTo(0,-93);cx.lineTo(17,-113);cx.moveTo(0,-93);cx.lineTo(0,HC+2);cx.stroke();
-  cx.strokeStyle=GK;cx.lineWidth=2;cx.stroke();cx.fillStyle=C[2];for(let y=-82;y<HC-4;y+=20)cx.fillRect(-2,y,4,4);
-  elevSl=()=>{for(const q of geo){if(!q.el)continue;const sd=q.sd,e=q.e,W=q.W;
-   cx.fillStyle='#f3efe6';cx.strokeStyle='#b9ae9a';cx.lineWidth=1.5;cx.beginPath();
-   const W2={x:W.x+(e.x-W.x)*.22,y:W.y+(e.y-W.y)*.22};cx.moveTo(W2.x+sd*3,W2.y-3);cx.lineTo(e.x+sd*3,e.y-5);cx.quadraticCurveTo(e.x+sd*7,e.y+10,e.x+sd*4,e.y+26);
-   cx.lineTo(e.x-sd*11,e.y+15);cx.quadraticCurveTo(W2.x+sd*2,e.y-4,W2.x-sd*3,W2.y+4);cx.closePath();cx.fill();cx.stroke();
-   cx.beginPath();cx.moveTo((e.x+W.x)/2,(e.y+W.y)/2+4);cx.quadraticCurveTo(e.x-sd*2,e.y+6,e.x-sd*3,e.y+18);cx.stroke();
-   const ux=(e.x-W.x)/Math.hypot(e.x-W.x,e.y-W.y),uy=(e.y-W.y)/Math.hypot(e.x-W.x,e.y-W.y);cx.strokeStyle='#e2b48f';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(W.x-sd*1,W.y);cx.lineTo(W.x+ux*9-sd*1,W.y+uy*9);cx.stroke();}};
-  if(isBack)elevSl();
-  // punhos de renda saindo da borda da casula
-  for(const q of geo){if(q.el||(isBack&&!q.raised))continue;const cxp=q.W.x,cyp=q.W.y;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(cxp,cyp,5.5,0,7);cx.fill();cx.fillStyle='#c8bfae';cx.fillRect(cxp-3,cyp,1.5,1.5);cx.fillRect(cxp+1.5,cyp-1.5,1.5,1.5);}
  }
  cx.fillStyle='#f3efe6';cx.fillRect(-9,-116,18,6);
  cx.fillStyle='#e2b48f';cx.beginPath();cx.arc(0,-125,13,0,7);cx.fill();
  cx.fillStyle='#4a3426';cx.beginPath();if(isBack)cx.arc(0,-126,13.5,0,7);else cx.arc(0,-129,13.5,Math.PI*1.05,Math.PI*1.95);cx.fill();
- if(!isBack){cx.fillStyle='#2a1d14';cx.fillRect(-6,-126,3,3);cx.fillRect(3,-126,3,3);if(elevSl)elevSl();}
+ if(!isBack){cx.fillStyle='#2a1d14';cx.fillRect(-6,-126,3,3);cx.fillRect(3,-126,3,3);}
  if(!isBack||high)arms(gothic?'hands':'all');
  if(P.thur&&!isBack){const c=censer(P.h[1][0],P.h[1][1],.9,t);emitAt(c);}
  cx.restore();cx.restore();
