@@ -845,12 +845,12 @@ function priest(t){
    let dx=H.x-S.x,dy=H.y-S.y,d=Math.hypot(dx,dy)||1;const mx=UA+FA-.5;if(d>mx){dx*=mx/d;dy*=mx/d;d=mx;H={x:S.x+dx,y:S.y+dy};}
    const a=Math.acos(cl2((UA*UA+d*d-FA*FA)/(2*UA*d),-1,1)),b=Math.atan2(dy,dx);
    const e1={x:S.x+UA*Math.cos(b+a),y:S.y+UA*Math.sin(b+a)},e2={x:S.x+UA*Math.cos(b-a),y:S.y+UA*Math.sin(b-a)};
-   let E=(sd*e1.x+.6*e1.y)>(sd*e2.x+.6*e2.y)?e1:e2;
+   let E=(sd*e1.x+.6*e1.y)>(sd*e2.x+.6*e2.y)?e1:e2;if(H.y<-112&&sd*H.x>8&&!(Math.abs(H.x)<14))E={x:sd*Math.max(sd*H.x+8,36),y:-96}; // cotovelo abaixo e por fora da mão que abençoa
    // segurar/elevar (mãos juntas no centro): cotovelo sobe contínuo da cintura até a altura do ombro
    const EA=Math.abs(P.h[n][0])<14&&P.h[n][1]<-94,el=EA?ease(clamp((-P.h[n][1]-98)/52)):0;
    if(EA){H={x:P.h[n][0],y:P.h[n][1]};E={x:sd*lerp(29,29,el),y:lerp(-82,-106,el)};}
    const f=nrm(H.x-E.x,H.y-E.y),o=sd*f.x,up=Math.max(0,-f.y);
-   const inw=EA||sd*(H.x-E.x)<(up>.5?-10:-2),c=inw?.3*(1-el):(.3+.55*clamp(o+up*.9+.2))*(1-el); // quanto do antebraço o tecido cobre
+   const bless=H.y<-112&&sd*H.x>8,inw=EA||(!bless&&sd*(H.x-E.x)<(up>.5?-10:-2)),c=inw?.3*(1-el):bless?.86:(.3+.55*clamp(o+up*.9+.2))*(1-el); // quanto do antebraço o tecido cobre
    const D={x:E.x+(H.x-E.x)*c,y:E.y+(H.y-E.y)*c},W={x:H.x-f.x*5,y:H.y-f.y*5};
    const pick=(nx,ny)=>{let p={x:nx,y:ny};if(-p.y-sd*p.x*.6<0)p={x:-p.x,y:-p.y};return p;}; // normal "de cima/de dentro"
    const pf=pick(-f.y,f.x),ua=nrm(E.x-S.x,E.y-S.y),pu=(()=>{let p={x:-ua.y,y:ua.x};if(sd*p.x-p.y*.3<0)p={x:-p.x,y:-p.y};return p;})(); // lado de fora do braço
@@ -871,7 +871,7 @@ function priest(t){
    for(let k=R.ops.length-1;k>=0;k--){const p=R.ops[k],to=pts[k];p[0]==='q'?cx.quadraticCurveTo(p[1],p[2],to[0],to[1]):p[0]==='l'?cx.lineTo(to[0],to[1]):cx.bezierCurveTo(p[3],p[4],p[1],p[2],to[0],to[1]);}
    cx.closePath();};
   // antebraço com a manga larga da alva e o punho de renda
-  const fore=q=>{const {sd,D,W,f,E}=q;if(q.c>.8)return;
+  const fore=q=>{const {sd,D,W,f,E}=q;if(q.c>.8){cx.fillStyle='#ffffff';cx.strokeStyle='#b9ae9a';cx.lineWidth=1;cx.beginPath();cx.ellipse(W.x,W.y+1,6.5,5,Math.atan2(f.y,f.x)+Math.PI/2,0,7);cx.fill();cx.stroke();cx.fillStyle='#c8bfae';cx.fillRect(W.x-3,W.y,1.5,1.5);cx.fillRect(W.x+1.5,W.y-1,1.5,1.5);return;}
    if(q.EA&&q.el>.3){const e=E,W2={x:W.x+(e.x-W.x)*.22,y:W.y+(e.y-W.y)*.22};cx.fillStyle='#f3efe6';cx.strokeStyle='#b9ae9a';cx.lineWidth=1.3;cx.beginPath();
     cx.moveTo(W2.x+sd*3,W2.y-3);cx.lineTo(e.x+sd*4,e.y-6);cx.quadraticCurveTo(e.x+sd*8,e.y+10,e.x+sd*5,e.y+26);
     cx.lineTo(e.x-sd*10,e.y+15);cx.quadraticCurveTo(W2.x+sd*2,e.y-4,W2.x-sd*3,W2.y+4);cx.closePath();cx.fill();cx.stroke();
