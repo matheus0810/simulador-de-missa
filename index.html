@@ -565,7 +565,7 @@ function quant(g=cx){const im=g.getImageData(0,0,LW,LH),d=new Uint32Array(im.dat
  g.putImageData(im,0,0);}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 const POS={frente:{x:480,y:404,s:1},lav:{x:598,y:406,s:1.02},sac:{x:400,y:412,s:1.05},cadeira:{x:165,y:398,s:.92},ambao:{x:796,y:380,s:.92},vp:{x:480,y:362,s:1},ao:{x:480,y:394,s:1}};
-const G={thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-46,-122],[46,-122]],extend:[[-16,-74],[16,-74]],elevHost:[[-8,-154],[8,-154]],elevChalice:[[-8,-150],[8,-150]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[40,-138]],fraction:[[-11,-96],[11,-96]]};
+const G={thur:[[-2,-100],[10,-94]],wash:[[12,-80],[22,-80]],consume:[[-4,-118],[4,-118]],drink:[[-6,-110],[6,-110]],kiss:[[-20,-92],[20,-92]],joined:[[-4,-82],[4,-82]],orans:[[-46,-122],[46,-122]],extend:[[-16,-74],[16,-74]],elevHost:[[-5,-151],[5,-151]],elevChalice:[[-6,-148],[6,-148]],holdChalice:[[-7,-96],[7,-96]],elevBoth:[[-24,-136],[24,-136]],holdHost:[[-6,-98],[6,-98]],offer:[[-13,-96],[13,-96]],sign:[[-4,-84],[40,-138]],fraction:[[-11,-96],[11,-96]]};
 const P={x:165,y:398,s:.92,turn:0,h:[[-4,-82],[4,-82]]};
 const crowd=Array.from({length:14},(_,n)=>({row:n<7?0:1,x:(n%7)*140+(n<7?40:105)+(n*37%23),c:['#2a2230','#30262a','#262b33','#33282e'][n%4],lag:.04+(n*13%7)/120,off:22}));
 const OFF={stand:0,sit:22,kneel:34};
@@ -847,12 +847,12 @@ function priest(t){
    return{e:(sd*c1.x>sd*c2.x)?c1:c2,h:{x:sx+dx,y:sy+dy}};};
   const geo=[0,1].map(n=>{const sd=n?1:-1,[hx0,hy0]=P.h[n],{e,h}=ik(sd,hx0,hy0),ux=h.x-e.x,uy=h.y-e.y,ul=Math.hypot(ux,uy)||1,u={x:ux/ul,y:uy/ul};
    let p={x:-u.y,y:u.x};if(sd*p.x<0)p={x:-p.x,y:-p.y};
-   const W={x:h.x-u.x*5,y:h.y-u.y*5},el=h.y<-140,raised=!el&&h.y<-100,lift=raised?clamp((-e.y-88)/40):0;
-   const far=Math.max(Math.abs(e.x)+8,raised?Math.abs(W.x)+6:0,el?28:0);
+   const W={x:h.x-u.x*5,y:h.y-u.y*5},el=h.y<-126&&Math.abs(h.x)<15,raised=!el&&h.y<-100,lift=raised?clamp((-e.y-88)/40):0;
+   const far=Math.max(Math.abs(e.x)+8,raised?Math.abs(W.x)+6:0);
    return{sd,e,h,u,p,W,el,raised,far,hsx:sd*Math.max(40,far+6),hsy:-20-lift*10};});
   const [L,R]=geo;
   const half=q=>{const sd=q.sd,P=[['q',sd*22,-118,sd*26,-106]],e=q.e,p=q.p,W=q.W;
-   if(q.el){const U={x:sd*21+(e.x-sd*21)*.5,y:-104+(e.y+104)*.5};P.push(['q',sd*28,-112,U.x+sd*7,U.y]);P.push(['l',U.x+sd*9,U.y+8]);}
+   if(q.el){P.push(['q',(sd*26+e.x)/2,Math.min(-108,e.y-4),e.x,e.y-7]);P.push(['l',e.x+sd*8,e.y+3]);}
    else if(q.raised){P.push(['q',e.x-p.x*6,e.y-p.y*6,W.x-p.x*6,W.y-p.y*6]);P.push(['l',W.x+p.x*6+q.u.x,W.y+p.y*6+q.u.y]);P.push(['q',e.x+p.x*8,e.y+p.y*8,e.x+sd*8,e.y+6]);}
    else{P.push(['q',sd*31,-104,e.x+sd*7,e.y-3]);P.push(['l',e.x+sd*8,e.y+4]);}
    const st=P[P.length-1],sx=st[0]==='q'?st[3]:st[1],sy=st[0]==='q'?st[4]:st[2];P.push(['q',sd*(q.far+8),(sy+q.hsy)/2,q.hsx,q.hsy]);return P;};
@@ -878,6 +878,9 @@ function priest(t){
   cx.strokeStyle=GD;cx.lineWidth=3;path();cx.stroke();
   cx.lineCap='butt';cx.strokeStyle=GD;cx.lineWidth=10;cx.beginPath();cx.moveTo(-17,-113);cx.lineTo(0,-93);cx.lineTo(17,-113);cx.moveTo(0,-93);cx.lineTo(0,HC+2);cx.stroke();
   cx.strokeStyle=GK;cx.lineWidth=2;cx.stroke();cx.fillStyle=C[2];for(let y=-82;y<HC-4;y+=20)cx.fillRect(-2,y,4,4);
+  for(const q of geo){if(!q.el)continue;const sd=q.sd,e=q.e,W=q.W,mx=e.x+(W.x-e.x)*.45,my=e.y+(W.y-e.y)*.45;
+   cx.fillStyle='#f3efe6';cx.beginPath();cx.moveTo(e.x+sd*6,e.y-4);cx.lineTo(W.x+sd*2,W.y-5);cx.lineTo(W.x+sd*5,W.y+6);cx.quadraticCurveTo(mx+sd*8,my+30,e.x+sd*4,e.y+26);cx.closePath();cx.fill();
+   cx.strokeStyle='#c8bfae';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx,my+6);cx.lineTo(mx+sd*5,my+24);cx.stroke();}
   // punhos de renda saindo da borda da casula
   for(const q of geo){if(isBack&&!q.el&&!q.raised)continue;const cxp=q.W.x,cyp=q.W.y;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(cxp,cyp,5.5,0,7);cx.fill();cx.fillStyle='#c8bfae';cx.fillRect(cxp-3,cyp,1.5,1.5);cx.fillRect(cxp+1.5,cyp-1.5,1.5,1.5);}
  }
