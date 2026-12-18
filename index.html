@@ -591,47 +591,66 @@ function statue(x,y,robe,mantle,veil){cx.fillStyle='#8a6a2a';cx.fillRect(x-20,y,
  cx.fillStyle=mantle;cx.beginPath();cx.moveTo(x-10,y-62);cx.quadraticCurveTo(x-20,y-30,x-15,y-2);cx.lineTo(x-6,y-6);cx.lineTo(x-4,y-50);cx.fill();cx.beginPath();cx.moveTo(x+10,y-62);cx.quadraticCurveTo(x+20,y-30,x+15,y-2);cx.lineTo(x+6,y-6);cx.lineTo(x+4,y-50);cx.fill();
  cx.fillStyle='#ffd84a55';cx.beginPath();cx.arc(x,y-70,13,0,7);cx.fill();cx.fillStyle=veil||'#5c3c28';cx.beginPath();cx.arc(x,y-69,8,0,7);cx.fill();cx.fillStyle='#e2b48f';cx.beginPath();cx.arc(x,y-68,5.5,0,7);cx.fill();
  cx.fillStyle='#e2b48f';cx.fillRect(x-6,y-40,4,4);cx.fillRect(x+2,y-40,4,4);}
+function parch(x0,x1,spring,apex,yb){const c=(x0+x1)/2;cx.beginPath();cx.moveTo(x0,yb);cx.lineTo(x0,spring);cx.quadraticCurveTo(x0,apex,c,apex);cx.quadraticCurveTo(x1,apex,x1,spring);cx.lineTo(x1,yb);cx.closePath();}
+function lancet(x,w,y0,y1,seed){cx.save();parch(x-w/2,x+w/2,y0+w*.7,y0,y1);cx.fillStyle='#c8bfae';cx.fill();parch(x-w/2+4,x+w/2-4,y0+w*.7+3,y0+6,y1-4);cx.clip();
+ const cols=['#2f5fa8','#b3121f','#d9b448','#3a9a48','#6a3c96','#5fa0e8','#2f5fa8','#b3121f'];
+ for(let y=y0;y<y1;y+=9)for(let xx=x-w/2;xx<x+w/2;xx+=9){cx.fillStyle=cols[Math.floor(hn(xx+seed,y)*8)];cx.fillRect(xx,y,9,9);}
+ cx.fillStyle='#ffd84a';cx.beginPath();cx.arc(x,y0+w*.9,w*.22,0,7);cx.fill();
+ cx.strokeStyle='#140f1c';cx.lineWidth=1.5;for(let y=y0;y<y1;y+=18){cx.beginPath();cx.moveTo(x-w/2,y);cx.lineTo(x+w/2,y);cx.stroke();}cx.beginPath();cx.moveTo(x,y0);cx.lineTo(x,y1);cx.stroke();cx.restore();}
+function pier(x,w,y0,y1){const g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#6e5a48');g.addColorStop(.35,'#b8ab90');g.addColorStop(.55,'#e8d9b0');g.addColorStop(1,'#5a4a3c');cx.fillStyle=g;cx.fillRect(x,y0,w,y1-y0);
+ cx.fillStyle='#00000030';for(let k=1;k<5;k++)cx.fillRect(x+k*w/5,y0,1.5,y1-y0);
+ cx.fillStyle='#d9b448';cx.fillRect(x-4,y0+170,w+8,8);cx.fillStyle='#8a6a2a';cx.fillRect(x-4,y0+176,w+8,3);cx.fillStyle='#a89c84';cx.fillRect(x-6,y1-14,w+12,14);}
+function pinnacle(x,y,h,col){cx.fillStyle=col||'#d9b448';cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x,y-h);cx.lineTo(x+5,y);cx.fill();cx.fillRect(x-1,y-h-5,2,5);}
+function votive(x,y){cx.fillStyle='#5c3c28';cx.fillRect(x-28,y,56,6);cx.fillRect(x-24,y+6,4,22);cx.fillRect(x+20,y+6,4,22);cx.fillStyle='#8e1a22';for(let k=0;k<6;k++)cx.fillRect(x-24+k*9,y-8,6,8);}
 function churchStatic(){const se=season();
- // abóbada azul com estrelas e nervuras douradas
- let g=cx.createLinearGradient(0,40,0,128);g.addColorStop(0,'#141a3a');g.addColorStop(1,'#1e2a5a');cx.fillStyle=g;cx.fillRect(0,0,W,130);
- cx.fillStyle='#d9b448';for(let i=0;i<60;i++)cx.fillRect(hn(i,1)*W,44+hn(i,2)*76,2,2);
- cx.strokeStyle='#b8902e';cx.lineWidth=4;for(let x=-120;x<W;x+=240){cx.beginPath();cx.moveTo(x,130);cx.quadraticCurveTo(x+120,20,x+240,130);cx.stroke();}
- cx.fillStyle='#8a6a2a';cx.fillRect(0,124,W,8);cx.fillStyle='#d9b448';for(let x=0;x<W;x+=14)cx.fillRect(x,132,7,4);cx.fillStyle='#5c3c28';cx.fillRect(0,136,W,3);
- // parede de pedra lavrada
- g=cx.createLinearGradient(0,139,0,376);g.addColorStop(0,'#7d6a56');g.addColorStop(1,'#4e3e32');cx.fillStyle=g;cx.fillRect(0,139,W,240);
- for(let y=139,r=0;y<376;y+=22,r++)for(let x=(r%2)*30-30;x<W;x+=60){const v=hn(x+7,y);cx.fillStyle=v<.3?'#00000022':v<.6?'#00000010':'#ffffff10';cx.fillRect(x+1,y+1,58,20);}
- cx.fillStyle='#3b2f4a33';cx.fillRect(0,330,W,46);
- // vitrais lancetados com moldura de pedra
- for(const wx of [150,810]){arch(wx-42,wx+42,150,322);cx.fillStyle='#c8bfae';cx.fill();
-  cx.save();arch(wx-34,wx+34,158,314);cx.clip();const cols=['#2f5fa8','#b3121f','#d9b448','#3a9a48','#6a3c96','#5fa0e8'];
-  for(let y=150;y<316;y+=12)for(let x=wx-36;x<wx+36;x+=12){cx.fillStyle=cols[Math.floor(hn(x,y)*6)];cx.fillRect(x,y,12,12);}
-  cx.fillStyle='#ffd84a';cx.beginPath();cx.arc(wx,200,14,0,7);cx.fill();cx.fillStyle='#f3e7c8';cx.fillRect(wx-3,214,6,40);cx.fillRect(wx-12,224,24,5);
-  cx.strokeStyle='#140f1c';cx.lineWidth=2;for(let y=150;y<316;y+=12){cx.beginPath();cx.moveTo(wx-36,y);cx.lineTo(wx+36,y);cx.stroke();}cx.beginPath();cx.moveTo(wx,150);cx.lineTo(wx,316);cx.stroke();cx.restore();
-  cx.fillStyle='#a89c84';cx.fillRect(wx-46,318,92,8);}
- // colunas que emolduram a abside
- for(const x of [258,680])column(x,22,139,376);
- // abside: semicúpula de mosaico e dossal vermelho
- cx.save();arch(300,660,35,376);cx.clip();
- g=cx.createRadialGradient(480,215,10,480,215,200);g.addColorStop(0,'#2f4a8a');g.addColorStop(1,'#141a3a');cx.fillStyle=g;cx.fillRect(300,30,360,200);
- for(let i=0;i<70;i++){const a=Math.PI+hn(i,7)*Math.PI,r=50+hn(i,8)*125;cx.fillStyle=hn(i,9)<.7?'#d9b448':'#ffd84a';cx.fillRect(480+Math.cos(a)*r,215+Math.sin(a)*r,2.5,2.5);}
- cx.strokeStyle='#d9b44888';cx.lineWidth=2;for(let a=0;a<8;a++){const an=Math.PI+(a+.5)/8*Math.PI;cx.beginPath();cx.moveTo(480+Math.cos(an)*60,215+Math.sin(an)*60);cx.lineTo(480+Math.cos(an)*180,215+Math.sin(an)*180);cx.stroke();}
- cx.fillStyle='#7a1c2a';cx.fillRect(300,215,360,165);cx.fillStyle='#5a1420';for(let x=306;x<660;x+=18)cx.fillRect(x,215,7,165);
- cx.fillStyle='#a0782a';for(let x=318;x<660;x+=36)for(let y=238;y<372;y+=34){cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y);cx.lineTo(x,y+5);cx.lineTo(x-5,y);cx.fill();}
- cx.fillStyle='#d9b448';cx.fillRect(300,211,360,6);cx.restore();
- cx.strokeStyle='#e8d9b0';cx.lineWidth=12;arch(300,660,35,378);cx.stroke();cx.strokeStyle='#d9b448';cx.lineWidth=3;arch(300,660,35,378);cx.stroke();
- // rosácea atrás do crucifixo, como um halo
- cx.fillStyle='#d9b448';cx.beginPath();cx.arc(480,98,36,0,7);cx.fill();
- for(let k=0;k<12;k++){cx.fillStyle=['#2f5fa8','#b3121f','#5fa0e8','#6a3c96'][k%4];cx.beginPath();cx.moveTo(480,98);cx.arc(480,98,31,k/12*Math.PI*2,(k+1)/12*Math.PI*2);cx.fill();}
- cx.fillStyle='#ffd84a';cx.beginPath();cx.arc(480,98,10,0,7);cx.fill();
- // crucifixo
- cx.fillStyle='#4a2f1a';cx.fillRect(474,48,12,190);cx.fillRect(430,82,100,11);cx.fillStyle='#d9b448';cx.fillRect(474,48,12,3);cx.fillRect(430,82,3,11);cx.fillRect(527,82,3,11);
- cx.fillStyle='#e8d6b8';cx.beginPath();cx.arc(480,98,6,0,7);cx.fill();cx.fillRect(477,104,6,40);
- cx.strokeStyle='#e8d6b8';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(440,88);cx.lineTo(477,108);cx.moveTo(520,88);cx.lineTo(483,108);cx.moveTo(479,144);cx.lineTo(479,168);cx.stroke();
- // sacrário sobre a mesa de mármore
- cx.fillStyle='#e8d9b0';cx.fillRect(430,288,100,10);cx.fillStyle='#b8ab90';cx.fillRect(430,296,100,3);
- cx.fillStyle='#d9b448';cx.fillRect(462,254,36,34);cx.beginPath();cx.moveTo(458,256);cx.lineTo(480,238);cx.lineTo(502,256);cx.fill();cx.fillStyle='#8a6a2a';cx.fillRect(468,260,24,24);cx.fillStyle='#ffd84a';cx.fillRect(478,263,4,18);cx.fillRect(472,269,16,4);
- // imagens de Nossa Senhora e de São José
- statue(222,300,'#f3ede0','#2f5fa8','#2f5fa8');statue(738,300,'#3a9a48','#8a5a34','#5c3c28');
+ // abóbada gótica com nervuras
+ let g=cx.createLinearGradient(0,30,0,380);g.addColorStop(0,'#10142e');g.addColorStop(.5,'#1e2a5a');g.addColorStop(1,'#2a2238');cx.fillStyle=g;cx.fillRect(0,0,W,390);
+ cx.fillStyle='#d9b44866';for(let i=0;i<70;i++)cx.fillRect(hn(i,1)*W,34+hn(i,2)*90,2,2);
+ cx.strokeStyle='#8a7a64';cx.lineWidth=5;for(const [x,y] of [[-40,250],[120,150],[300,110],[660,110],[840,150],[1000,250]]){cx.beginPath();cx.moveTo(480,10);cx.quadraticCurveTo((480+x)/2,10,x,y);cx.stroke();}
+ cx.fillStyle='#d9b448';cx.beginPath();cx.arc(480,14,9,0,7);cx.fill();
+ // naves laterais: arcos ogivais, vitrais e pilares
+ for(const side of [-1,1]){const x0=side<0?0:746,x1=side<0?214:960;
+  cx.fillStyle='#3b2f4a';parch(x0-40,x1+40,220,96,380);cx.fill();
+  cx.fillStyle='#2a2238';cx.fillRect(x0,230,x1-x0,150);
+  lancet(side<0?120:840,50,132,300,side*7);
+  cx.strokeStyle='#a89c84';cx.lineWidth=7;parch(x0-40,x1+40,220,96,380);cx.stroke();cx.strokeStyle='#d9b448';cx.lineWidth=2;parch(x0-40,x1+40,220,96,380);cx.stroke();}
+ // triforio e clerestório acima dos arcos
+ cx.fillStyle='#5a4a3c';cx.fillRect(0,60,230,30);cx.fillRect(730,60,230,30);for(let x=10;x<230;x+=36){cx.fillStyle='#1d1a2b';parch(x,x+24,74,64,90);cx.fill();parch(x+730,x+754,74,64,90);cx.fill();}
+ // órgão de tubos na nave da direita
+ cx.fillStyle='#5c3c28';cx.fillRect(768,150,178,96);cx.fillStyle='#3b2416';cx.fillRect(768,236,178,12);
+ for(let k=0;k<15;k++){const x=774+k*11.5,h=40+Math.abs(7-k)*-4+60;cx.fillStyle=k%2?'#c8bfae':'#e8d9b0';cx.fillRect(x,236-h,8,h);cx.fillStyle='#1d1a2b';cx.fillRect(x+2,230-h*.25,4,3);cx.fillStyle='#8a7a64';cx.fillRect(x,236-h,8,3);}
+ for(const x of [776,856,936])pinnacle(x,150,22,'#d9b448');
+ // pilares maciços que emolduram o presbitério
+ pier(214,34,40,380);pier(712,34,40,380);
+ // grande arco triunfal ogival
+ cx.save();parch(248,712,250,30,380);cx.clip();
+ g=cx.createLinearGradient(0,30,0,380);g.addColorStop(0,'#1e2a5a');g.addColorStop(1,'#3b2f4a');cx.fillStyle=g;cx.fillRect(248,20,464,370);
+ // abside: vitrais altos ao redor
+ cx.fillStyle='#4e3e32';cx.fillRect(248,92,464,300);
+ for(const [x,w,y0] of [[300,40,140],[372,44,122],[480,58,96],[588,44,122],[660,40,140]])lancet(x,w,y0,262,x);
+ // rosácea no alto, atrás do crucifixo
+ cx.fillStyle='#d9b448';cx.beginPath();cx.arc(480,70,30,0,7);cx.fill();for(let k=0;k<12;k++){cx.fillStyle=['#2f5fa8','#b3121f','#5fa0e8','#6a3c96'][k%4];cx.beginPath();cx.moveTo(480,70);cx.arc(480,70,25,k/12*Math.PI*2,(k+1)/12*Math.PI*2);cx.fill();}cx.fillStyle='#ffd84a';cx.beginPath();cx.arc(480,70,8,0,7);cx.fill();
+ // retábulo gótico dourado
+ g=cx.createLinearGradient(0,214,0,300);g.addColorStop(0,'#d9b448');g.addColorStop(1,'#8a6a2a');cx.fillStyle=g;cx.fillRect(318,262,324,38);
+ for(let x=330;x<640;x+=26){cx.fillStyle='#7a1c2a';parch(x,x+18,276,262,296);cx.fill();pinnacle(x+9,262,14,'#ffd84a');}
+ cx.fillStyle='#8a6a2a';cx.fillRect(318,296,324,4);
+ cx.restore();
+ cx.strokeStyle='#e8d9b0';cx.lineWidth=14;parch(248,712,250,30,382);cx.stroke();cx.strokeStyle='#d9b448';cx.lineWidth=3;parch(248,712,250,30,382);cx.stroke();
+ cx.fillStyle='#d9b448';for(let k=0;k<14;k++){const tt=k/13,x=tt<.5?lerp(248,480,tt*2):lerp(480,712,tt*2-1),y=tt<.5?lerp(250,30,Math.sqrt(tt*2)):lerp(30,250,(tt*2-1)**2);cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill();}
+ // baldaquino sobre o altar
+ for(const x of [326,624]){const gg=cx.createLinearGradient(x,0,x+12,0);gg.addColorStop(0,'#8a6a2a');gg.addColorStop(.5,'#ffd84a');gg.addColorStop(1,'#8a6a2a');cx.fillStyle=gg;cx.fillRect(x,166,12,212);cx.fillStyle='#d9b448';cx.fillRect(x-4,166,20,8);cx.fillRect(x-4,368,20,10);}
+ cx.fillStyle='#7a1c2a';cx.fillRect(330,150,300,26);
+ cx.fillStyle='#d9b448';cx.fillRect(320,142,320,10);cx.fillRect(320,174,320,6);
+ for(let x=330;x<630;x+=20){cx.fillStyle='#ffd84a';cx.beginPath();cx.moveTo(x,174);cx.lineTo(x+10,186);cx.lineTo(x+20,174);cx.fill();}
+ cx.fillStyle='#d9b448';cx.beginPath();cx.moveTo(320,142);cx.lineTo(480,96);cx.lineTo(640,142);cx.fill();cx.fillStyle='#7a1c2a';cx.beginPath();cx.moveTo(352,140);cx.lineTo(480,106);cx.lineTo(608,140);cx.fill();
+ for(const x of [320,400,560,640])pinnacle(x,142,26,'#ffd84a');
+ // crucifixo no alto do baldaquino
+ cx.fillStyle='#4a2f1a';cx.fillRect(476,30,8,76);cx.fillRect(452,46,56,7);cx.fillStyle='#d9b448';cx.fillRect(476,30,8,2);cx.fillRect(452,46,2,7);cx.fillRect(506,46,2,7);
+ cx.fillStyle='#e8d6b8';cx.beginPath();cx.arc(480,57,4,0,7);cx.fill();cx.fillRect(478,61,4,26);cx.strokeStyle='#e8d6b8';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(458,50);cx.lineTo(478,64);cx.moveTo(502,50);cx.lineTo(482,64);cx.moveTo(480,86);cx.lineTo(480,98);cx.stroke();
+ // sacrário no retábulo
+ cx.fillStyle='#ffd84a';cx.fillRect(462,250,36,46);cx.beginPath();cx.moveTo(458,252);cx.lineTo(480,228);cx.lineTo(502,252);cx.fill();cx.fillStyle='#8a6a2a';cx.fillRect(468,258,24,30);cx.fillStyle='#ffffff';cx.fillRect(478,262,4,20);cx.fillRect(472,268,16,4);
+ // imagens nas naves laterais, com velas votivas
+ statue(98,250,'#f3ede0','#2f5fa8','#2f5fa8');statue(912,330,'#3a9a48','#8a5a34','#5c3c28');votive(912,356);
  // piso do presbitério em mármore xadrez e degraus
  for(let y=376,r=0;y<414;y+=9,r++)for(let x=200,c=0;x<760;x+=20,c++){cx.fillStyle=(r+c)%2?'#e8d9b0':'#a89c84';cx.fillRect(x,y,20,9);}
  cx.fillStyle='#f3ede0';cx.fillRect(196,374,568,4);cx.fillRect(176,404,608,5);cx.fillStyle='#8a7a64';cx.fillRect(176,409,608,6);
@@ -642,32 +661,36 @@ function churchStatic(){const se=season();
  cx.fillStyle='#7a1c2a';cx.beginPath();cx.moveTo(452,374);cx.lineTo(508,374);cx.lineTo(548,620);cx.lineTo(412,620);cx.fill();
  cx.strokeStyle='#d9b448';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(456,374);cx.lineTo(418,620);cx.moveTo(504,374);cx.lineTo(542,620);cx.stroke();
  // porta da sacristia
- arch(8,76,264,398);cx.fillStyle='#5c3c28';cx.fill();cx.strokeStyle='#8a5a34';cx.lineWidth=4;cx.stroke();cx.fillStyle='#4a3526';for(let x=18;x<76;x+=14)cx.fillRect(x,300,3,98);cx.fillStyle='#1d1a2b';cx.fillRect(14,320,60,4);cx.fillRect(14,370,60,4);cx.fillStyle='#d9b448';cx.fillRect(60,345,5,6);
- // cadeira presidencial
- cx.fillStyle='#5a3620';rr(134,270,62,126,6);cx.fill();cx.fillStyle='#8a5a34';cx.fillRect(134,270,62,6);cx.fillStyle='#d9b448';cx.fillRect(132,262,8,10);cx.fillRect(190,262,8,10);cx.fillStyle='#8e1a22';rr(144,286,42,70,4);cx.fill();cx.fillStyle='#b3121f';cx.fillRect(148,290,34,4);
+ parch(10,74,300,262,398);cx.fillStyle='#5c3c28';cx.fill();cx.strokeStyle='#8a5a34';cx.lineWidth=4;cx.stroke();cx.fillStyle='#4a3526';for(let x=20;x<74;x+=13)cx.fillRect(x,290,3,108);cx.fillStyle='#1d1a2b';cx.fillRect(14,318,58,4);cx.fillRect(14,370,58,4);cx.fillStyle='#d9b448';cx.fillRect(58,344,5,6);
+ // cadeira presidencial, em estilo gótico
+ cx.fillStyle='#4a2f1a';cx.fillRect(132,250,66,146);parch(132,198,262,214,270);cx.fill();cx.fillStyle='#7a1c2a';parch(142,188,268,228,356);cx.fill();cx.fillStyle='#d9b448';cx.fillRect(142,300,46,3);
+ pinnacle(132,252,22,'#d9b448');pinnacle(198,252,22,'#d9b448');pinnacle(165,218,16,'#ffd84a');cx.fillStyle='#8e1a22';cx.fillRect(138,356,54,10);
  // flores junto ao altar (não no Advento nem na Quaresma)
- if(se.flowers)for(const fx of [330,630]){cx.fillStyle='#d9b448';cx.beginPath();cx.moveTo(fx-10,352);cx.lineTo(fx+10,352);cx.lineTo(fx+7,374);cx.lineTo(fx-7,374);cx.fill();
+ if(se.flowers)for(const fx of [300,660]){cx.fillStyle='#d9b448';cx.beginPath();cx.moveTo(fx-10,352);cx.lineTo(fx+10,352);cx.lineTo(fx+7,374);cx.lineTo(fx-7,374);cx.fill();
   for(let k=0;k<9;k++){const a=Math.PI*(1.1+k*.1),r=12+hn(k,fx)*8;cx.fillStyle='#3a9a48';cx.beginPath();cx.arc(fx+Math.cos(a)*r,350+Math.sin(a)*r,6,0,7);cx.fill();}
   for(let k=0;k<7;k++){const a=Math.PI*(1.15+k*.12),r=10+hn(k+9,fx)*10;cx.fillStyle=k%2?'#ffffff':'#ff6060';cx.beginPath();cx.arc(fx+Math.cos(a)*r,346+Math.sin(a)*r,3.5,0,7);cx.fill();}}
  // círio pascal (Páscoa e Pentecostes)
- if(se.pasc){cx.fillStyle='#d9b448';cx.fillRect(862,392,24,8);cx.fillRect(870,330,8,64);cx.fillRect(864,326,20,6);cx.fillStyle='#f6efe0';cx.fillRect(867,250,14,76);cx.fillStyle='#b3121f';cx.fillRect(873,266,2,22);cx.fillRect(868,274,12,2);}
+ if(se.pasc){cx.fillStyle='#d9b448';cx.fillRect(850,392,24,8);cx.fillRect(858,330,8,64);cx.fillRect(852,326,20,6);cx.fillStyle='#f6efe0';cx.fillRect(855,250,14,76);cx.fillStyle='#b3121f';cx.fillRect(861,266,2,22);cx.fillRect(856,274,12,2);}
 }
 function churchDynamic(t){const now=performance.now(),se=season();
- // raios de luz dos vitrais com poeira
- for(const wx of [150,810]){const d=wx<480?1:-1,g=cx.createLinearGradient(wx,170,wx+d*180,560);g.addColorStop(0,'#ffe9b02a');g.addColorStop(1,'#ffe9b000');cx.fillStyle=g;
-  cx.beginPath();cx.moveTo(wx-30,190);cx.lineTo(wx+30,190);cx.lineTo(wx+d*250+20,600);cx.lineTo(wx+d*140-20,600);cx.fill();
-  if(!reduce)for(let k=0;k<10;k++){const p=((now/9000)+hn(k,wx))%1,x=wx+d*(40+p*170)+Math.sin(now/900+k)*14,y=200+p*360;cx.fillStyle='#fff3c855';cx.fillRect(x,y,2,2);}}
- // lustres
- for(const lx of [230,730]){cx.strokeStyle='#1d1a2b';cx.lineWidth=2;cx.beginPath();cx.moveTo(lx,40);cx.lineTo(lx,96);cx.stroke();
-  const gg=cx.createRadialGradient(lx,104,2,lx,104,70);gg.addColorStop(0,'#ffd27a40');gg.addColorStop(1,'#ffd27a00');cx.fillStyle=gg;cx.fillRect(lx-70,34,140,140);
-  cx.fillStyle='#d9b448';cx.beginPath();cx.ellipse(lx,104,26,5,0,0,7);cx.fill();cx.fillRect(lx-2,96,4,10);
-  for(let k=-2;k<=2;k++){cx.fillStyle='#f6efe0';cx.fillRect(lx+k*11-1.5,92,3,10);cx.fillStyle='#ffcf5a';cx.fillRect(lx+k*11-1.5,86+(reduce?0:Math.sin(now/150+k)),3,5);}}
+ // feixes de luz dos vitrais altos, com poeira
+ for(const [wx,d] of [[372,1],[588,-1],[120,1],[840,-1]]){const g=cx.createLinearGradient(wx,200,wx+d*140,560);g.addColorStop(0,'#ffe9b026');g.addColorStop(1,'#ffe9b000');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(wx-18,230);cx.lineTo(wx+18,230);cx.lineTo(wx+d*190+30,600);cx.lineTo(wx+d*110-30,600);cx.fill();
+  if(!reduce)for(let k=0;k<8;k++){const p=((now/9000)+hn(k,wx))%1,x=wx+d*(20+p*150)+Math.sin(now/900+k)*12,y=240+p*330;cx.fillStyle='#fff3c855';cx.fillRect(x,y,2,2);}}
+ // lustres nas naves laterais
+ for(const lx of [110,850]){cx.strokeStyle='#1d1a2b';cx.lineWidth=2;cx.beginPath();cx.moveTo(lx,96);cx.lineTo(lx,150);cx.stroke();
+  const gg=cx.createRadialGradient(lx,158,2,lx,158,70);gg.addColorStop(0,'#ffd27a40');gg.addColorStop(1,'#ffd27a00');cx.fillStyle=gg;cx.fillRect(lx-70,88,140,140);
+  cx.fillStyle='#d9b448';cx.beginPath();cx.ellipse(lx,158,24,5,0,0,7);cx.fill();cx.fillRect(lx-2,150,4,10);
+  for(let k=-2;k<=2;k++){cx.fillStyle='#f6efe0';cx.fillRect(lx+k*10-1.5,146,3,10);cx.fillStyle='#ffcf5a';cx.fillRect(lx+k*10-1.5,140+(reduce?0:Math.sin(now/150+k)),3,5);}}
+ // velas votivas
+ for(const vx of [912])for(let k=0;k<6;k++){const x=vx-24+k*9+3,f=reduce?0:Math.sin(now/120+k*1.7)*1.2;cx.fillStyle='#ffcf5a';cx.fillRect(x-1,y0v-14+f,2.5,5);const gg=cx.createRadialGradient(x,y0v-12,1,x,y0v-12,10);gg.addColorStop(0,'#ffd27a50');gg.addColorStop(1,'#ffd27a00');cx.fillStyle=gg;cx.fillRect(x-10,y0v-22,20,20);}
  // lâmpada do Santíssimo
- {const lx=632;cx.strokeStyle='#d9b448';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx,40);cx.lineTo(lx,178);cx.stroke();
+ {const lx=690;cx.strokeStyle='#d9b448';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx,40);cx.lineTo(lx,178);cx.stroke();
   const f=reduce?1:.8+Math.sin(now/170)*.12+hn(now/80|0,3)*.1,gg=cx.createRadialGradient(lx,190,1,lx,190,34*f);gg.addColorStop(0,'#ff606088');gg.addColorStop(1,'#ff606000');cx.fillStyle=gg;cx.fillRect(lx-40,150,80,80);
   cx.fillStyle='#d9b448';cx.fillRect(lx-9,178,18,4);cx.fillStyle='#c8202c';cx.beginPath();cx.moveTo(lx-8,182);cx.lineTo(lx+8,182);cx.lineTo(lx+5,198);cx.lineTo(lx-5,198);cx.fill();cx.fillStyle='#ffd84a';cx.fillRect(lx-1.5,186,3,6);}
- if(se.pasc){const f=reduce?1:1+Math.sin(now/130)*.15;cx.fillStyle='#ffcf5a';cx.beginPath();cx.ellipse(874,242,4,9*f,0,0,7);cx.fill();}
+ if(se.pasc){const f=reduce?1:1+Math.sin(now/130)*.15;cx.fillStyle='#ffcf5a';cx.beginPath();cx.ellipse(862,242,4,9*f,0,0,7);cx.fill();}
 }
+const y0v=356;
 function sacristyStatic(){
  let g=cx.createLinearGradient(0,40,0,280);g.addColorStop(0,'#c8bfae');g.addColorStop(1,'#e8d9b0');cx.fillStyle=g;cx.fillRect(0,0,W,290);
  for(let i=0;i<220;i++){cx.fillStyle='#00000010';cx.fillRect(hn(i,4)*W,40+hn(i,5)*240,3,2);}
@@ -726,7 +749,7 @@ function sacristyDynamic(t){const now=performance.now();
 }
 function scene(t){const sac=st.at==='sac'&&!st.proc;
  if(sac){bgLayer('sac',sacristyStatic);sacristyDynamic(t);return;}
- const se=season();bgLayer('ch|'+se.flowers+'|'+se.pasc,churchStatic);churchDynamic(t);
+ const se=season();bgLayer('cat|'+se.flowers+'|'+se.pasc,churchStatic);churchDynamic(t);
  // credência ao lado do altar
  cx.fillStyle='#5a3620';cx.fillRect(632,358,4,40);cx.fillRect(666,358,4,40);cx.fillRect(628,352,46,7);cx.fillStyle='#f3e7c8';cx.fillRect(626,348,50,6);cx.fillRect(626,348,4,16);cx.fillRect(672,348,4,16);
  if(!SP[1].mis&&!MCA.mis&&!st.missalPlaced){cx.fillStyle='#b3121f';cx.fillRect(628,342,10,6);cx.fillStyle='#d9b448';cx.fillRect(628,341,10,1);}cx.fillStyle='#c8bfae';cx.fillRect(641,340,5,8);{if(!(SP[1].has||SP[2].has)){cx.fillRect(652,334,9,14);cx.beginPath();cx.ellipse(667,346,8,2.5,0,0,7);cx.fill();}}
@@ -820,18 +843,20 @@ function priest(t){
  }else{ // casula gótica: um só tecido, longo, caindo reto dos ombros e drapeado nos antebraços
   if(!isBack)arms('sleeves');
   const HEM=-15,[L,R]=AG;
-  const up=g=>Math.abs(g.Ex)>Math.abs(g.ex)+2||g.hy<-104,O=g=>up(g)?{x:g.Ex+g.sd*2,y:g.Ey-2}:{x:g.ex+g.sd*3,y:g.ey},ctl=(g,o)=>up(g)?[g.ex+g.sd*2,g.ey-10]:[g.sh+g.sd*2,(-106+o.y)/2];
-  const lift=g=>clamp((-g.hy-96)/40),cr=g=>up(g)?{x:g.sd*Math.max(31,Math.abs(O(g).x)+5),y:HEM-2-lift(g)*8}:{x:g.sd*31,y:HEM-2-lift(g)*14};
-  const side=(g,down)=>{const o=O(g),c=cr(g);if(down){cx.quadraticCurveTo(...ctl(g,o),o.x,o.y);cx.quadraticCurveTo(o.x,c.y-4,c.x,c.y);}
-   else{cx.quadraticCurveTo(o.x,c.y-4,o.x,o.y);cx.quadraticCurveTo(...ctl(g,o),g.sh+g.sd*2,-106);}};
+  const up=g=>Math.abs(g.Ex)>Math.abs(g.ex)+2||g.hy<-104,O=g=>up(g)?{x:g.Ex+g.sd*2,y:g.Ey-2}:{x:g.ex+g.sd*5,y:g.ey+2},ctl=(g,o)=>up(g)?[g.ex+g.sd*2,g.ey-10]:[g.sh+g.sd*9,-101];
+  const lift=g=>clamp((-g.hy-96)/40),cr=g=>up(g)?{x:g.sd*Math.max(31,Math.abs(O(g).x)+5),y:HEM-2-lift(g)*8}:{x:g.sd*39,y:HEM-1};
+  const side=(g,down)=>{const o=O(g),c=cr(g);const sc=up(g)?[o.x,c.y-4]:[o.x+g.sd*4,(o.y+c.y)/2];if(down){cx.quadraticCurveTo(...ctl(g,o),o.x,o.y);cx.quadraticCurveTo(...sc,c.x,c.y);}
+   else{cx.quadraticCurveTo(...sc,o.x,o.y);cx.quadraticCurveTo(...ctl(g,o),g.sh+g.sd*2,-106);}};
   const path=()=>{cx.beginPath();cx.moveTo(-11,-116);cx.quadraticCurveTo(-19,-116,L.sh-2,-106);side(L,true);
-   const cl=cr(L),crr=cr(R);cx.quadraticCurveTo(0,HEM+3,crr.x,crr.y);side(R,false);cx.quadraticCurveTo(19,-116,11,-116);cx.closePath();};
+   const cl=cr(L),crr=cr(R);cx.quadraticCurveTo(0,HEM+(up(L)&&up(R)?3:10),crr.x,crr.y);side(R,false);cx.quadraticCurveTo(19,-116,11,-116);cx.closePath();};
   path();const g=cx.createLinearGradient(-40,0,40,0);g.addColorStop(0,C[0]);g.addColorStop(.25,C[1]);g.addColorStop(.5,C[2]);g.addColorStop(.75,C[1]);g.addColorStop(1,C[0]);cx.fillStyle=g;cx.fill();
   cx.save();path();cx.clip();cx.strokeStyle=C[0];cx.lineWidth=2.5;
   for(const q of AG){const o=O(q),c=cr(q);
-   cx.beginPath();cx.moveTo(q.Ex*.9,q.Ey+6);cx.quadraticCurveTo(q.sd*16,-50,q.sd*11,HEM);cx.stroke();
-   cx.beginPath();cx.moveTo(o.x*.9,o.y+10);cx.quadraticCurveTo(c.x*.85,-45,c.x*.72,HEM);cx.stroke();
-   cx.beginPath();cx.moveTo(q.sd*15,-104);cx.lineTo(q.sd*15,-92);cx.stroke();}
+   if(up(q)){cx.beginPath();cx.moveTo(q.Ex*.9,q.Ey+6);cx.quadraticCurveTo(q.sd*16,-50,q.sd*11,HEM);cx.stroke();
+    cx.beginPath();cx.moveTo(o.x*.9,o.y+10);cx.quadraticCurveTo(c.x*.85,-45,c.x*.72,HEM);cx.stroke();}
+   else{cx.beginPath();cx.moveTo(q.ex*.92,q.ey+4);cx.quadraticCurveTo(q.sd*16,q.ey+2,q.hx+q.sd*6,q.hy+8);cx.stroke();
+    cx.beginPath();cx.moveTo(q.ex*.95,q.ey+14);cx.quadraticCurveTo(q.sd*18,-48,q.sd*12,HEM+6);cx.stroke();
+    cx.beginPath();cx.moveTo(q.sd*30,-74);cx.quadraticCurveTo(q.sd*33,-40,q.sd*32,HEM+2);cx.stroke();}}
   cx.restore();
   cx.strokeStyle='#00000066';cx.lineWidth=1.5;path();cx.stroke();
   cx.lineCap='butt';
