@@ -89,6 +89,7 @@ kbd{font:inherit;opacity:.7}
 .hold{background:var(--gold);color:#000;user-select:none;-webkit-user-select:none;touch-action:none}
 .opt.hint{border-color:var(--gold)!important;box-shadow:inset 0 0 0 2px var(--gold)}
 .dlg.credp{max-height:66%}
+.potc{display:block;width:min(100%,calc(min(46vh,340px)*var(--ar,2.13)));height:auto;touch-action:none;border:3px solid var(--line);margin:4px 0;cursor:grab}
 .credc{display:block;width:min(100%,calc(min(40vh,300px)*700/220));height:auto;aspect-ratio:700/220;touch-action:none;border:3px solid var(--line);margin:4px 0;cursor:grab}
 .chk .opt[aria-pressed=true]{border-color:var(--gold);background:#ffd84a26}
 .opt.dim{opacity:.35}
@@ -258,8 +259,9 @@ function build(){
  {ph:'Homilia',rub:'O povo se senta. É a sua vez.',o:['Fazer a homilia sobre as leituras do dia','Ler os avisos paroquiais','Passar logo ao Credo'],say:false,r:'(o povo escuta em silêncio)',g:'orans',pos:'sit'},
  {ph:'Profissão de fé',at:'cadeira',rub:'Domingo: de volta à cadeira, todos se levantam.',o:['Professar o Credo com o povo','Rezar o Pai-Nosso','Entoar o Santo'],say:false,r:'Creio em Deus Pai todo-poderoso…',g:'joined',pos:'stand'},
  {ph:'Oração universal',rub:'Conduza as preces da comunidade:',o:['Introduzir as preces e concluí-las com uma oração','Dar a bênção final','Começar o ofertório em silêncio'],say:false,r:'Senhor, escutai a nossa prece.',g:'joined',pos:'stand'},
- {ph:'Preparação das oferendas',at:'altar',rub:'Já no altar, tome a patena com o pão, um pouco elevada:',o:['Bendito sejais, Senhor, Deus do universo, pelo pão que recebemos de vossa bondade…','Isto é o meu Corpo…','O Corpo de Cristo.'],r:'Bendito seja Deus para sempre!',g:'offer',pos:'sit'},
+ {mini:'altar',ph:'Preparação do altar',at:'altar',g:'joined',pos:'sit',note:'IGMR 73 e 139: começa-se preparando o altar: corporal, sanguíneo, cálice e pala. O Missal vem depois, para a oração sobre as oferendas.'},
  {mini:'water',ph:'Preparação das oferendas',g:'holdChalice',pos:'sit',note:'IGMR 142: o sacerdote põe vinho e um pouco de água no cálice, rezando em silêncio.'},
+ {ph:'Preparação das oferendas',rub:'Agora tome a patena com o pão, um pouco elevada:',o:['Bendito sejais, Senhor, Deus do universo, pelo pão que recebemos de vossa bondade…','Isto é o meu Corpo…','O Corpo de Cristo.'],r:'Bendito seja Deus para sempre!',g:'offer',pos:'sit'},
  {ph:'Preparação das oferendas',rub:'Agora, eleve o cálice um pouco sobre o altar:',o:['Bendito sejais, Senhor, Deus do universo, pelo vinho que recebemos de vossa bondade…','Este é o cálice do meu Sangue…','O Sangue de Cristo.'],r:'Bendito seja Deus para sempre!',g:'holdChalice',pos:'sit'},
  ...(cfg.inc==='1'?[{ph:'Preparação das oferendas',rub:'O turiferário se aproxima. Depois de pôr o incenso:',o:['Incensar as oferendas, a cruz e o altar','Incensar só o povo','Passar direto ao lavabo'],say:false,pa:'incAltar',paDur:10.5,g:'joined',pos:'sit',note:'Em seguida, o turiferário incensa você e o povo.'}]:[]),
  ...(M?[mc({ph:'Preparação das oferendas',mcAct:'Indica aos coroinhas: jarra, bacia e manustérgio',rub:'O padre terminou de preparar as oferendas. O que você indica?',o:['Coroinhas com jarra, bacia e manustérgio para o lavabo','Turiferário para incensar o povo de novo','Sineta para a consagração'],g:'joined',pos:'sit',note:'IGMR 145: o sacerdote lava as mãos ao lado do altar.'})]:[]),
@@ -465,16 +467,124 @@ function orderGame(out,o,fin){const box=document.createElement('div');box.classN
 function orderMini(s,box){if(s.face&&st.at==='altar')st.facing=s.face;st.g=s.g||'joined';
  box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span>${esc(s.rub)}</p><div id="out" aria-live="polite"></div>`;const out=box.querySelector('#out');
  orderGame(out,s.order,errs=>{panel.classList.add('answered');okBtn(out,s,errs?'Feito.':'✓ Na ordem certa!');});}
-function waterGame(s,box){let amt=0,held=false,done=false,raf,last=performance.now();const hi=Math.min(.3,.16*TOL());st.g='holdChalice';
- box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">O vinho já está no cálice. Segure o botão para pôr só um pouco de água, algumas gotas.</span></p><div class="meter water"><i class="tz" style="left:2%;width:${((hi-.02)*100).toFixed(1)}%"></i><i class="fl"></i></div><div class="row"><button class="btn hold" id="pour">Segure: galheta de água</button></div><div id="out" aria-live="polite"></div>`;
- const pour=box.querySelector('#pour'),fl=box.querySelector('.fl'),msg=box.querySelector('.msg'),out=box.querySelector('#out');pour.focus({preventScroll:true});
- const end=()=>{if(done||!held)return;held=false;if(amt<.02)return;done=true;pour.disabled=true;cancelAnimationFrame(raf);
-  lastSay='<i>(Pelo mistério desta água e deste vinho possamos participar da divindade do vosso Filho, que se dignou assumir a nossa humanidade.)</i>';say(pb,lastSay);
-  if(amt>hi){slip('agua');msg.textContent='Água demais: ao vinho se junta só um pouco de água.';}else{award(80);sfx('ok');msg.textContent='✓ Só algumas gotas, como pede o rito.';}
-  panel.classList.add('answered');okBtn(out,s,amt>hi?'Cálice preparado.':'✓ Cálice preparado!');};
- pour.onpointerdown=e=>{if(done)return;e.preventDefault();held=true;sfx('turn');};pour.onpointerup=pour.onpointerleave=pour.onpointercancel=end;pour.oncontextmenu=e=>e.preventDefault();
- pour.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat&&!done)held=true;}};pour.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();end();}};
- const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(held)amt=Math.min(1,amt+dt*.3);fl.style.width=(amt*100)+'%';if(amt>=1)end();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));}
+function altarGame(s,box){panel.classList.add('credp');const MOB=MQ.matches,CW=MOB?400:700,CH=MOB?440:250,TL=30*TOL();
+ const A=MOB?{x:16,y:212,w:368,h:206}:{x:228,y:22,w:462,h:206},C={x:A.x+A.w/2+(MOB?20:30),y:A.y+A.h/2+2},K=MOB?1.2:1.45;
+ const Z={'Corporal':{x:C.x,y:C.y,cor:0,why:'O corporal se estende no meio do altar'},'Patena':{x:C.x-14*K,y:C.y+20*K,cor:1,why:'A patena com o pão fica sobre o corporal, à frente'},'Cálice':{x:C.x+24*K,y:C.y-6*K,cor:1,why:'O cálice fica sobre o corporal, à direita da patena'},
+  'Pala':{x:C.x+24*K,y:C.y-6*K,cor:1,on:'Cálice',why:'A pala cobre o cálice'},'Sanguíneo':{x:C.x+74*K,y:C.y+12*K,cor:0,why:'O sanguíneo fica ao lado do cálice, fora do corporal'}};
+ const BAD={'Lecionário':'O lecionário fica no ambão','Missal':'O Missal vem ao altar depois, para a oração sobre as oferendas','Galhetas':'As galhetas ficam na credência: quem serve as traz e leva de volta','Turíbulo':'O turíbulo fica com o turiferário'};
+ const names=[...Object.keys(Z),...Object.keys(BAD)].sort(()=>Math.random()-.5);
+ const it=names.map((n,k)=>({n,ok:!!Z[n],hx:MOB?70+(k%3)*130:42+(k%3)*68,hy:MOB?40+(k/3|0)*62:44+(k/3|0)*78,placed:false,gone:false}));
+ let fold=0,errs=0,drag=null,sel=null,down=null,done=false;const VC='#f1ead8';
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">Arraste os objetos da credência para o altar (visto de cima; você fica embaixo). Comece pelo corporal e toque nele para desdobrá-lo.</span></p><canvas class="credc" width="${CW}" height="${CH}" style="aspect-ratio:${CW}/${CH}${MOB?";width:min(100%,calc(46dvh*400/440))":""}" aria-label="Altar visto de cima e objetos da credência"></canvas><div class="row"><button class="btn" id="conf">Pronto</button></div><div id="out" aria-live="polite"></div>`;
+ const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),out=box.querySelector('#out'),conf=box.querySelector('#conf');box.scrollIntoView({block:'nearest'});
+ const ci=(n,x,y,sc=1.5)=>{g.save();g.translate(x,y);g.scale(sc,sc);if(n==='Missal'){g.fillStyle='#8a1a22';g.fillRect(-11,-8,22,15);g.fillStyle='#fffaf0';g.fillRect(-10,-7,9,12);g.fillRect(1,-7,9,12);g.fillStyle='#e0b54e';g.fillRect(-1,-8,2,15);}else credIcon(g,n,0,0,VC);g.restore();};
+ const P=n=>it.find(i=>i.n===n);
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,CW,CH);g.fillStyle='#4a3626';if(MOB)g.fillRect(6,6,388,196);else g.fillRect(6,6,208,238);
+  g.fillStyle='#e8dfcc';g.font='10px monospace';g.textAlign='center';g.fillText('credência',MOB?200:110,MOB?198:240);
+  for(const i of it){if(i.placed||i===drag)continue;g.globalAlpha=i.gone?.25:1;if(i===sel){g.strokeStyle='#ffd84a';g.lineWidth=2;g.strokeRect(i.hx-30,i.hy-26,60,56);}ci(i.n,i.hx,i.hy-6);g.fillStyle='#e8dfcc';g.fillText(i.n,i.hx,i.hy+24);g.globalAlpha=1;}
+  // altar visto de cima
+  g.fillStyle='#d8d0bf';g.fillRect(A.x-4,A.y-4,A.w+8,A.h+8);g.fillStyle='#f3efe6';g.fillRect(A.x,A.y,A.w,A.h);g.strokeStyle='#d9b448';g.lineWidth=2;g.strokeRect(A.x+6,A.y+6,A.w-12,A.h-12);
+  g.fillStyle='#d9b448';for(const x of [A.x+16,A.x+A.w-16]){g.beginPath();g.arc(x,A.y+16,6,0,7);g.fill();}g.fillStyle='#fffaf0';for(const x of [A.x+16,A.x+A.w-16]){g.beginPath();g.arc(x,A.y+16,2.5,0,7);g.fill();}
+  g.fillStyle='#8a7a5a';g.fillText('▼ você (frente do altar)',A.x+A.w/2,A.y+A.h-10);
+  if(!P('Corporal').placed){g.strokeStyle='#00000033';g.setLineDash([4,4]);g.strokeRect(C.x-48*K,C.y-42*K,96*K,84*K);g.setLineDash([]);}
+  else{const w=(fold>=1?96:34)*K,h=(fold>=2?84:30)*K;g.fillStyle='#ffffff';g.fillRect(C.x-w/2,C.y-h/2,w,h);g.strokeStyle='#d8cfbd';g.lineWidth=1;g.strokeRect(C.x-w/2,C.y-h/2,w,h);
+   if(fold>=1){g.beginPath();g.moveTo(C.x-16*K,C.y-h/2);g.lineTo(C.x-16*K,C.y+h/2);g.moveTo(C.x+16*K,C.y-h/2);g.lineTo(C.x+16*K,C.y+h/2);g.stroke();}
+   if(fold>=2){g.beginPath();g.moveTo(C.x-48*K,C.y-14*K);g.lineTo(C.x+48*K,C.y-14*K);g.moveTo(C.x-48*K,C.y+14*K);g.lineTo(C.x+48*K,C.y+14*K);g.stroke();g.fillStyle='#b3121f';g.fillRect(C.x-2,C.y+32*K,4,8);g.fillRect(C.x-5,C.y+32*K+2,10,3);}
+   if(fold<2){g.fillStyle='#8a7a5a';g.fillText('toque para desdobrar',C.x,C.y+(fold?28:30)*K);}}
+  if(P('Sanguíneo').placed)ci('Sanguíneo',Z['Sanguíneo'].x,Z['Sanguíneo'].y,1.5*K);
+  if(P('Patena').placed){g.fillStyle='#d9b448';g.beginPath();g.arc(Z.Patena.x,Z.Patena.y,15*K,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.arc(Z.Patena.x,Z.Patena.y,10*K,0,7);g.fill();g.strokeStyle='#e6dcc4';g.beginPath();g.moveTo(Z.Patena.x-5,Z.Patena.y);g.lineTo(Z.Patena.x+5,Z.Patena.y);g.moveTo(Z.Patena.x,Z.Patena.y-5);g.lineTo(Z.Patena.x,Z.Patena.y+5);g.stroke();}
+  if(P('Cálice').placed){const q=Z['Cálice'];g.fillStyle='#b8902e';g.beginPath();g.arc(q.x,q.y,14*K,0,7);g.fill();g.fillStyle=P('Pala').placed?'#ffffff':'#6b5216';g.beginPath();g.arc(q.x,q.y,10*K,0,7);g.fill();if(P('Pala').placed){g.fillStyle='#ffffff';g.fillRect(q.x-12*K,q.y-12*K,24*K,24*K);g.strokeStyle='#d8cfbd';g.lineWidth=1;g.strokeRect(q.x-12*K,q.y-12*K,24*K,24*K);g.fillStyle='#b3121f';g.fillRect(q.x-1,q.y-6,2,12);g.fillRect(q.x-5,q.y-2,10,2);}g.strokeStyle='#f3dc8a';g.lineWidth=2;if(!P('Pala').placed){g.beginPath();g.arc(q.x,q.y,14*K,0,7);g.stroke();}}
+  if(DIF()==='treino'){g.strokeStyle='#3a9a4866';g.setLineDash([3,3]);g.lineWidth=1.5;for(const [n,z] of Object.entries(Z))if(!P(n).placed&&n!=='Pala'){g.beginPath();g.arc(z.x,z.y,14*K,0,7);g.stroke();}g.setLineDash([]);}
+  if(drag)ci(drag.n,drag.dx,drag.dy);};
+ const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*CW,y:(e.clientY-r.top)/r.height*CH};};
+ const hit=p=>it.find(i=>!i.placed&&!i.gone&&Math.abs(p.x-i.hx)<30&&Math.abs(p.y-i.hy)<28);
+ const onAltar=p=>p.x>A.x-8&&p.x<A.x+A.w+8&&p.y>A.y-8&&p.y<A.y+A.h+8;
+ const bad=(t,gone,i)=>{errs++;slip('altar');msg.textContent='✗ '+t+'.';shake(c);if(gone)i.gone=true;};
+ const finish=()=>{if(done)return;done=true;conf.hidden=true;const miss=it.filter(i=>i.ok&&!i.placed);if(miss.length||fold<2){const n=miss.length+(fold<2&&P('Corporal').placed?1:0);errs+=n;slip('altar',n);}
+  if(!errs)award(150);panel.classList.add('answered');out.innerHTML=miss.length?'<p class="warn">Faltou: '+esc(miss.map(i=>i.n).join(', '))+'.</p>':'';st.gifts=true;draw();okBtn(out,s,errs?'Altar preparado.':'✓ Altar preparado com perfeição!');};
+ const place=(i,p)=>{if(done)return;if(!onAltar(p))return;
+  if(!i.ok)return bad(BAD[i.n],true,i);const z=Z[i.n];
+  if(i.n!=='Corporal'&&z.cor&&!(P('Corporal').placed&&fold>=2))return bad(P('Corporal').placed?'Desdobre o corporal antes de pôr os vasos sobre ele':'Primeiro se estende o corporal');
+  if(z.on&&!P(z.on).placed)return bad('A pala cobre o cálice: ponha o cálice primeiro');
+  if(Math.hypot(p.x-z.x,p.y-z.y)>TL+(i.n==='Corporal'?20:0)&&!(i.n==='Pala'&&Math.hypot(p.x-z.x,p.y-z.y)<TL+10))return bad('Lugar errado. '+(DIF()!=='exig'?z.why:'Pense na disposição do altar'));
+  i.placed=true;sfx('ok');award(15);msg.textContent='✓ '+z.why+'.'+(i.n==='Corporal'?' Toque nele para desdobrar.':'');
+  if(it.every(q=>!q.ok||q.placed)&&fold>=2)finish();};
+ c.onpointerdown=e=>{if(done)return;e.preventDefault();const p=pos(e);try{c.setPointerCapture(e.pointerId);}catch(_){}down=p;
+  if(P('Corporal').placed&&fold<2&&Math.abs(p.x-C.x)<50*K&&Math.abs(p.y-C.y)<44*K&&!hit(p)){fold++;sfx('turn');if(fold===2){msg.textContent='✓ Corporal estendido. Agora os vasos sagrados sobre ele.';if(it.every(q=>!q.ok||q.placed))finish();}draw();return;}
+  const h=hit(p);if(h){drag=h;h.dx=p.x;h.dy=p.y;}else if(sel&&onAltar(p)){const q=sel;sel=null;place(q,p);}draw();};
+ c.onpointermove=e=>{if(!drag)return;const p=pos(e);drag.dx=p.x;drag.dy=p.y;draw();};
+ c.onpointerup=c.onpointercancel=e=>{if(!drag)return;const p=pos(e),q=drag;drag=null;
+  if(down&&Math.hypot(p.x-down.x,p.y-down.y)<6){sel=sel===q?null:q;if(sel)msg.textContent='Agora toque no lugar do altar para pôr '+q.n.toLowerCase()+'.';draw();return;}
+  place(q,p);draw();};
+ conf.onclick=finish;c._it=it;c._Z=Z;c._C=C;draw();}
+function waterGame(s,box){panel.classList.add('credp');const MOB=MQ.matches,CW=MOB?420:640,CH=MOB?400:300,WMIN=.42,WMAX=.8,XMAX=({treino:9,normal:6,exig:4})[DIF()]||6;
+ const cup={x:CW/2-(MOB?0:20),y:CH*(MOB?.62:.6),rx:MOB?66:60,ry:MOB?22:20};st.g='holdChalice';
+ let phase='wine',lvl=0,water=0,spW=0,spA=0,t=0,held=false,px=cup.x+cup.rx*2.1,py=CH*.22,drops=[],stains=[],rip=[],acc=0,done=false,raf,last=performance.now(),said=false;
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">Você vê o cálice de cima. Arraste a galheta de vinho até ele e segure para inclinar. Encha até a faixa verde.</span></p><canvas class="potc" width="${CW}" height="${CH}" tabindex="0" style="aspect-ratio:${CW}/${CH};--ar:${CW/CH}" aria-label="Visão do padre: o cálice sobre o corporal e a galheta na mão"></canvas><div class="row"><button class="btn" id="pok" disabled>Pronto</button></div><div id="out" aria-live="polite"></div>`;
+ const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),pok=box.querySelector('#pok'),out=box.querySelector('#out');box.scrollIntoView({block:'nearest'});
+ const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*CW,y:(e.clientY-r.top)/r.height*CH};};
+ const setP=p=>{px=Math.max(30,Math.min(CW-30,p.x+16));py=Math.max(CH*.12,Math.min(CH*.42,p.y+30));};
+ c.onpointerdown=e=>{if(done)return;e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}setP(pos(e));held=true;};
+ c.onpointermove=e=>{if(done)return;if(e.pointerType==='mouse'||held)setP(pos(e));};
+ c.onpointerup=c.onpointercancel=()=>{held=false;};c.oncontextmenu=e=>e.preventDefault();
+ c.onkeydown=e=>{if(done)return;const k=e.key;if(k==='ArrowLeft')px-=8;else if(k==='ArrowRight')px+=8;else if(k==='ArrowUp')py=Math.max(CH*.12,py-8);else if(k==='ArrowDown')py=Math.min(CH*.42,py+8);else if(k===' '||k==='Enter')held=true;else return;e.preventDefault();e.stopPropagation();};
+ c.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){held=false;e.preventDefault();e.stopPropagation();}};
+ const rot=(x,y,a)=>({x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)});
+ const inCup=(x,y)=>((x-cup.x)/(cup.rx-4))**2+((y-cup.y)/(cup.ry-2))**2<1;
+ const wineCol=()=>{const k=Math.min(1,water/14);return`rgb(${110+70*k|0},${11+50*k|0},${28+50*k|0})`;};
+ const draw=()=>{const a=-t*1.35;
+  g.fillStyle='#efe9dc';g.fillRect(0,0,CW,CH);g.strokeStyle='#ddd5c4';g.lineWidth=2;for(let x=-CH;x<CW;x+=46){g.beginPath();g.moveTo(x,0);g.lineTo(x+CH*.35,CH);g.stroke();}
+  g.fillStyle='#d9b448';g.fillRect(0,CH-10,CW,10);
+  // corporal
+  const cw=cup.rx*3.4,ch=cup.rx*2.6;g.fillStyle='#fffdf7';g.fillRect(cup.x-cw/2,cup.y-ch*.45,cw,ch);g.strokeStyle='#e6dfcf';g.lineWidth=1.5;for(const f of [1/3,2/3]){g.beginPath();g.moveTo(cup.x-cw/2+cw*f,cup.y-ch*.45);g.lineTo(cup.x-cw/2+cw*f,cup.y+ch*.55);g.stroke();g.beginPath();g.moveTo(cup.x-cw/2,cup.y-ch*.45+ch*f);g.lineTo(cup.x+cw/2,cup.y-ch*.45+ch*f);g.stroke();}
+  g.fillStyle='#b3121f';g.fillRect(cup.x-3,cup.y+ch*.45,6,10);g.fillRect(cup.x-7,cup.y+ch*.45+3,14,4);
+  for(const z of stains){g.fillStyle=z.w?'#c9c3b688':'#8a1a2a77';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.6,0,0,7);g.fill();}
+  // patena com a hóstia
+  const pt={x:cup.x-cup.rx*1.9,y:cup.y+cup.ry*1.6};g.fillStyle='#d9b448';g.beginPath();g.ellipse(pt.x,pt.y,cup.rx*.8,cup.rx*.3,0,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.ellipse(pt.x,pt.y-2,cup.rx*.52,cup.rx*.19,0,0,7);g.fill();
+  // cálice visto de cima e de frente
+  const G1=g.createLinearGradient(cup.x-cup.rx,0,cup.x+cup.rx,0);G1.addColorStop(0,'#a8842e');G1.addColorStop(.4,'#f3dc8a');G1.addColorStop(1,'#9c7826');
+  g.fillStyle=G1;g.fillRect(cup.x-6,cup.y+cup.rx*.6,12,CH-cup.y-cup.rx*.6-16);g.beginPath();g.ellipse(cup.x,CH-16,cup.rx*.7,cup.rx*.16,0,0,7);g.fill();
+  g.beginPath();g.moveTo(cup.x-cup.rx,cup.y);g.bezierCurveTo(cup.x-cup.rx,cup.y+cup.rx*.55,cup.x-12,cup.y+cup.rx*.75,cup.x,cup.y+cup.rx*.75);g.bezierCurveTo(cup.x+12,cup.y+cup.rx*.75,cup.x+cup.rx,cup.y+cup.rx*.55,cup.x+cup.rx,cup.y);g.fill();
+  g.fillStyle='#6b5216';g.beginPath();g.ellipse(cup.x,cup.y,cup.rx-4,cup.ry-2,0,0,7);g.fill();
+  if(lvl>0){const k=.35+.6*Math.min(1,lvl);g.fillStyle=wineCol();g.beginPath();g.ellipse(cup.x,cup.y+(1-Math.min(1,lvl))*cup.ry*.9,(cup.rx-5)*k,(cup.ry-3)*k,0,0,7);g.fill();g.fillStyle='#ffffff33';g.beginPath();g.ellipse(cup.x-cup.rx*.2*k,cup.y+(1-Math.min(1,lvl))*cup.ry*.9-2,cup.rx*.25*k,cup.ry*.15*k,0,0,7);g.fill();}
+  for(const r of rip){g.strokeStyle=`rgba(255,255,255,${r.a})`;g.lineWidth=1.5;g.beginPath();g.ellipse(r.x,r.y,r.r,r.r*.35,0,0,7);g.stroke();}
+  g.strokeStyle='#f3dc8a';g.lineWidth=4;g.beginPath();g.ellipse(cup.x,cup.y,cup.rx-2,cup.ry,0,0,7);g.stroke();g.strokeStyle='#a8842e';g.lineWidth=1.5;g.stroke();
+  // nível
+  if(phase==='wine'){const gx=CW-26,gy=CH*.18,gh=CH*.55;g.fillStyle='#0c0b18';g.fillRect(gx,gy,14,gh);g.fillStyle='#3a9a4888';g.fillRect(gx,gy+gh*(1-WMAX),14,gh*(WMAX-WMIN));g.fillStyle='#7c0a14';const L=Math.min(1,lvl);g.fillRect(gx+3,gy+gh*(1-L),8,gh*L);g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(gx,gy,14,gh);}
+  // mira: onde a gota vai cair
+  if(t>.15&&!done){const p=spout();g.strokeStyle=inCup(p.x,cup.y)?'#3a9a48aa':'#c8202caa';g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.ellipse(p.x,cup.y,7,3,0,0,7);g.stroke();g.setLineDash([]);}
+  // gotas
+  for(const d of drops){g.fillStyle=d.w?'#cfe8ff':'#7c0a14';g.beginPath();g.ellipse(d.x,d.y,d.w?2.6:3.2,d.w?3.6:4.4,0,0,7);g.fill();}
+  // galheta na mão (manga da alva entrando pela direita)
+  g.lineCap='round';for(const [col,w] of [['#8a7f6c',34],['#f3efe6',29]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(px+22,py+16);g.lineTo(CW+40,py+CH*.5);g.stroke();}g.strokeStyle='#ddd5c4';g.lineWidth=2;g.beginPath();g.moveTo(px+34,py+30);g.lineTo(CW+40,py+CH*.5+8);g.stroke();
+  g.save();g.translate(px,py);g.rotate(a);const W=phase==='water',S=MOB?1.25:1.1;g.scale(S,S);
+  g.fillStyle='#e8f0f6cc';g.beginPath();g.moveTo(-12,-20);g.lineTo(12,-20);g.quadraticCurveTo(15,18,10,22);g.lineTo(-10,22);g.quadraticCurveTo(-15,18,-12,-20);g.fill();
+  g.fillStyle=W?'#9fd0ff':'#7c0a14';g.beginPath();g.moveTo(-12,-4+t*6);g.lineTo(12,-4-t*10);g.quadraticCurveTo(15,18,10,22);g.lineTo(-10,22);g.quadraticCurveTo(-15,18,-12,-4+t*6);g.fill();
+  g.fillStyle='#e8f0f6dd';g.fillRect(-5,-34,10,15);g.beginPath();g.moveTo(-5,-34);g.lineTo(-15,-38);g.lineTo(-5,-30);g.fill();g.fillStyle='#d9b448';g.fillRect(-6,-36,12,3);
+  g.strokeStyle='#e8f0f6';g.lineWidth=3;g.beginPath();g.arc(13,-2,9,-1.3,1.3);g.stroke();
+  g.fillStyle='#e2b48f';g.beginPath();g.ellipse(17,4,10,13,0,0,7);g.fill();g.fillStyle='#c99a74';g.fillRect(9,-2,8,3);g.fillRect(9,4,8,3);
+  g.restore();
+  g.fillStyle='#2a1d14';g.font=(MOB?'15px':'13px')+' monospace';g.textAlign='left';g.fillText(phase==='wine'?'Galheta de vinho':'Galheta de água · gotas: '+water,10,20);};
+ const spout=()=>{const S=MOB?1.25:1.1,r=rot(-15*S,-38*S,-t*1.35);return{x:px+r.x,y:py+r.y};};
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(done)return;
+  const t0=t;t=held?Math.min(1,t+dt*1.5):Math.max(0,t-dt*3.5);if(held&&t0<=.42&&t>.42)acc=Math.max(acc,1);
+  if(held&&t>.42){const f=(t-.42)/.58,rate=phase==='wine'?6+26*f:3+22*f*f;acc+=dt*rate;while(acc>=1){acc--;const p=spout();drops.push({x:p.x,y:p.y,vx:-6*t,vy:30,w:phase==='water',y0:p.y});}}
+  for(const d of drops){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+   if(!d.hit&&d.y>=cup.y&&d.y0<cup.y){d.hit=1;if(inCup(d.x,cup.y)){d.dead=1;if(d.w){water++;if(!said){said=true;lastSay='<i>(Pelo mistério desta água e deste vinho possamos participar da divindade do vosso Filho, que se dignou assumir a nossa humanidade.)</i>';say(pb,lastSay);}if(water>XMAX)msg.textContent='Já passou de algumas gotas!';}else{lvl+=.012;if(lvl>1.02){spW++;stains.push({x:cup.x+(Math.random()-.5)*cup.rx*2.4,y:cup.y+cup.ry+Math.random()*20,r:6+Math.random()*6});}}rip.push({x:d.x,y:cup.y+2,r:3,a:.8});sfx&&Math.random()<.35&&sfx('turn');}}
+   if(!d.dead&&d.y>CH*.93-(d.x>cup.x-cup.rx*1.7&&d.x<cup.x+cup.rx*1.7?CH*.18:0)){d.dead=1;stains.push({x:d.x,y:d.y,r:d.w?4:5,w:d.w});if(d.w)spA++;else spW++;}}
+  drops=drops.filter(d=>!d.dead&&d.y<CH+20);for(const r of rip){r.r+=dt*30;r.a-=dt*1.6;}rip=rip.filter(r=>r.a>0);
+  pok.disabled=phase==='wine'?lvl<.05:water<1;
+  draw();raf=requestAnimationFrame(loop);};
+ raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));c.focus({preventScroll:true});c._st=()=>({lvl,spW,spA,water,px,py,cup,stains:stains.slice(0,5)});
+ let errs=0;
+ pok.onclick=()=>{if(phase==='wine'){held=false;
+   if(lvl<WMIN){errs++;slip('agua');msg.textContent='Pouco vinho para a Missa. Mesmo assim, passe à água: arraste a galheta de água e deixe cair só algumas gotas.';}
+   else if(lvl>WMAX||spW){errs++;slip('agua');msg.textContent=(spW?'Derramou vinho no corporal. ':'Vinho demais, quase até a borda. ')+'Agora a água: só algumas gotas.';}
+   else{award(60);sfx('ok');msg.textContent='✓ Vinho na medida. Agora a galheta de água: deixe cair só algumas gotas.';}
+   phase='water';t=0;px=cup.x+cup.rx*2.1;py=CH*.22;drops=[];return;}
+  done=true;cancelAnimationFrame(raf);draw();pok.hidden=true;let m;
+  if(water>XMAX){errs++;slip('agua');m='Água demais: ao vinho se junta só um pouco de água.';}else if(spA){errs++;slip('agua');m='Caiu água fora do cálice.';}else{award(80);sfx('ok');m='✓ Algumas gotas de água, como pede o rito.';}
+  msg.textContent=m;panel.classList.add('answered');okBtn(out,s,errs?'Cálice preparado.':'✓ Cálice preparado com perfeição!');};}
 function fracPad(out,s,fin){const box=document.createElement('div');box.className='mini';
  box.innerHTML='<p class="rub msg">Parta a hóstia: arraste uma linha de cima para baixo, pelo meio dela.</p><canvas class="pad" width="200" height="200" aria-label="Hóstia sobre a patena e o cálice"></canvas>';
  out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),H={x:78,y:92,r:48},CH={x:160,y:150};let stage=0,cur=null,frag={x:78,y:150},drag=false;
@@ -616,7 +726,7 @@ function person(c,walk){const kid=c.t==='crianca',z=kid?.62:.86,b=walk&&!reduce?
 function queueDraw(){const q=st.queue;if(!q)return;const k=reduce?1:.08;
  q.list.map((c,n)=>{if(c.gone)return null;let tx,ty;if(n<q.i){tx=n%2?660:300;ty=476;}else{tx=480;ty=452+(n-q.i)*34;}const d=Math.hypot(tx-c.x,ty-c.y);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;if(n<q.i&&d<4)c.gone=true;return{c,d};})
   .filter(Boolean).sort((a,b)=>a.c.y-b.c.y).forEach(({c,d})=>{if(c.y<600)person(c,d>3);});}
-const MINI={vest:vestGame,cred:credGame,elev:elevGame,comm:commGame,order:orderMini,water:waterGame};
+const MINI={vest:vestGame,cred:credGame,elev:elevGame,comm:commGame,order:orderMini,water:waterGame,altar:altarGame};
 function next(){clearMini();st.i++;if(st.i>=st.steps.length)end();else show();}
 function end(){
  clearMini();st.playing=false;st.g='sign';say(vb);
@@ -627,7 +737,7 @@ function end(){
  if(F.vestOk)add('paramentos');if(F.credOk)add('credencia');if((F.elevOk||0)>=2)add('elevacao');if(INC()&&F.thurUsed&&!F.thur)add('incenso');
  if(F.commOk)add('comunhao');if(F.evN&&!F.ev)add('sangue');if(cfg.mc==='1'&&!st.mistM)add('cerimoniario');if(SAVE.stats.cores.length>=5)add('ano');if(cfg.dif==='exig'&&st.mist<=3)add('exigente');
  persist();setTimeout(()=>toast(un),900);
- const AREAS={gest:'Gestos',vest:'Paramentação',cred:'Credência',elev:'Elevações',thur:'Turíbulo',agua:'Água no vinho',frac:'Fração do pão',purif:'Purificação',rev:'Reverências ao altar',comm:'Comunhão',ev:'Imprevistos',tempo:'Tempo esgotado'};
+ const AREAS={gest:'Gestos',vest:'Paramentação',cred:'Credência',elev:'Elevações',thur:'Turíbulo',agua:'Vinho e água',altar:'Preparação do altar',frac:'Fração do pão',purif:'Purificação',rev:'Reverências ao altar',comm:'Comunhão',ev:'Imprevistos',tempo:'Tempo esgotado'};
  const areas=Object.keys(AREAS).filter(k=>F[k]).map(k=>AREAS[k]+': '+F[k]).join(' · ');say(pb,cfg.lang==='la'?'Ite, missa est.':'Ide em paz.');hud();music();sfx('end');progE.style.width='100%';
  const r=st.mist===0?'Celebração impecável. O sacristão está impressionado.':st.mist<=4?'Bela celebração, com pequenos tropeços que ninguém notou.':st.mist<=10?'O povo acompanhou bem. Vale rever o Missal antes do próximo domingo.':'Celebração cheia de improvisos. Hora de uma visita ao cerimoniário!';
  panel.className='dlg wide';
