@@ -88,6 +88,8 @@ kbd{font:inherit;opacity:.7}
 .meter{height:14px;border:3px solid var(--line);background:#0c0b18;margin:6px 0}.meter i{display:block;height:100%;width:0;background:var(--gold)}
 .hold{background:var(--gold);color:#000;user-select:none;-webkit-user-select:none;touch-action:none}
 .opt.hint{border-color:var(--gold)!important;box-shadow:inset 0 0 0 2px var(--gold)}
+.dlg.credp{max-height:66%}
+.credc{display:block;width:min(100%,calc(min(40vh,300px)*700/220));height:auto;aspect-ratio:700/220;touch-action:none;border:3px solid var(--line);margin:4px 0;cursor:grab}
 .chk .opt[aria-pressed=true]{border-color:var(--gold);background:#ffd84a26}
 .opt.dim{opacity:.35}
 .timer{height:6px;background:#333;margin:0 0 6px}.timer i{display:block;height:100%;width:100%;background:var(--red)}
@@ -508,17 +510,68 @@ function vestGame(s,box){st.vestStage=0;let errs=0;const cards=[...VEST.map((n,i
    if(st.vestStage===5){st.color=st.vestColor;if(!errs)st.F.vestOk=1;box.querySelectorAll('.opt').forEach(x=>x.disabled=true);panel.classList.add('answered');lastSay='<i>(Reveste-se com a casula '+esc(FEM[st.vestColor])+')</i>';say(pb,lastSay);okBtn(out,s,errs?'Paramentado!':'✓ Paramentado sem erros!');}}
   else{errs++;slip('vest');shake(b);out.innerHTML='<p class="warn">'+(i<0?esc(c.w)+'.':'Ainda não é a vez dessa veste.')+'</p>';if(i<0){b.disabled=true;b.classList.add('bad');}
    if(DIF()==='treino')box.querySelector('.opt[data-i="'+st.vestStage+'"]').classList.add('hint');}});}
-const CRED_OK=['Cálice','Patena','Corporal','Sanguíneo','Pala','Galhetas','Jarra e bacia','Manustérgio'],CRED_NO=[['Lecionário','fica no ambão'],['Turíbulo','fica com o turiferário'],['Cruz processional','vai na procissão'],['Castiçais','ficam no altar']];
-function credGame(s,box){const items=[...CRED_OK.map(n=>({n,ok:1})),...CRED_NO.map(([n,w])=>({n,ok:0,w}))].sort(()=>Math.random()-.5);
- box.innerHTML=`<p class="rub"><span class="ph">${s.mc?'Cerimoniário · ':''}${esc(s.ph)}</span>Monte a credência: marque tudo o que deve estar nela e toque em Conferir.</p><div id="opts" class="chk">${items.map((c,n)=>`<button class="opt" aria-pressed="false"><b>${n+1}</b><span>${esc(c.n)}</span></button>`).join('')}</div><div class="row"><button class="btn" id="conf">Conferir</button></div><div id="out"></div>`;
- const out=box.querySelector('#out'),bs=[...box.querySelectorAll('.opt')];const sync=()=>{st.credSel=items.filter((c,n)=>bs[n].getAttribute('aria-pressed')==='true').map(c=>c.n);};st.credSel=[];
- bs.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sfx('turn');sync();});
- box.querySelector('#conf').onclick=()=>{const sel=bs.map(b=>b.getAttribute('aria-pressed')==='true'),miss=items.filter((c,n)=>c.ok&&!sel[n]),extra=items.filter((c,n)=>!c.ok&&sel[n]),err=miss.length+extra.length;
-  if(err&&DIF()==='treino'){out.innerHTML='<p class="warn">'+err+(err===1?' item fora do lugar':' itens fora do lugar')+'. Tente de novo.</p>';sfx('bad');return;}
-  bs.forEach((b,n)=>{b.disabled=true;if(items[n].ok)b.classList.add('good');else if(sel[n])b.classList.add('bad');else b.classList.add('dim');});box.querySelector('#conf').hidden=true;
-  if(err){slip('cred',err);if(s.mc){st.mistM+=err;st.pausas++;}}else{award(150);st.F.credOk=1;if(s.mc)st.okM++;}
-  out.innerHTML=err?'<p class="warn">Faltou: '+esc(miss.map(c=>c.n).join(', ')||'nada')+'. Sobrou: '+esc(extra.map(c=>c.n+' ('+c.w+')').join(', ')||'nada')+'.</p>':'';
-  okBtn(out,s,err?'Credência conferida.':'✓ Credência completa!');};}
+const CRED_OK=['Cálice','Sanguíneo','Patena','Pala','Véu','Corporal','Píxide','Galhetas','Jarra e bacia','Manustérgio'],CRED_NO=[['Lecionário','fica no ambão'],['Turíbulo','fica com o turiferário'],['Cruz processional','vai na procissão'],['Castiçais','ficam no altar']];
+const CHAL=['Cálice','Sanguíneo','Patena','Pala','Véu','Corporal'],CHAL_WHY={'Cálice':'O cálice é a base de tudo','Sanguíneo':'O sanguíneo vai dobrado logo sobre a copa do cálice','Patena':'A patena, com a hóstia grande, vai sobre o sanguíneo','Pala':'A pala cobre a patena','Véu':'O véu cobre o cálice já arrumado','Corporal':'O corporal dobrado vai por cima, sobre o véu'};
+function credIcon(g,n,x,y,col){const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h);};const GOLD='#d9b448',GL='#f3dc8a';
+ if(n==='Cálice'){R(GOLD,-8,10,16,3);R(GOLD,-1.5,-2,3,12);g.fillStyle=GOLD;g.beginPath();g.moveTo(x-9,y-14);g.quadraticCurveTo(x,y+4,x+9,y-14);g.closePath();g.fill();R(GL,-8,-15,16,2);}
+ else if(n==='Sanguíneo'){R('#f3ede0',-10,-4,20,6);R('#d8cfbd',-10,0,20,2);R('#b3121f',-1,-3,2,4);R('#b3121f',-2.5,-2,5,1.5);}
+ else if(n==='Patena'){g.fillStyle=GOLD;g.beginPath();g.ellipse(x,y+2,13,4,0,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.ellipse(x,y,8,2.6,0,0,7);g.fill();}
+ else if(n==='Pala'){R('#ffffff',-9,-3,18,5);R('#c8bfae',-9,1,18,1);R('#b3121f',-1,-2,2,3);}
+ else if(n==='Véu'){g.fillStyle=col;g.beginPath();g.moveTo(x-8,y-12);g.lineTo(x+8,y-12);g.lineTo(x+13,y+10);g.lineTo(x-13,y+10);g.closePath();g.fill();R('#e0b54e',-13,9,26,2);R('#e0b54e',-1,-9,2,8);R('#e0b54e',-4,-6,8,2);}
+ else if(n==='Corporal'){R('#ffffff',-10,-3,20,5);R('#d8cfbd',-10,1,20,1);R('#b3121f',-2,-2,4,1.5);}
+ else if(n==='Píxide'){R(GOLD,-6,8,12,3);R(GOLD,-1.5,2,3,7);R(GOLD,-8,-8,16,11);R(GL,-8,-8,16,2);R(GOLD,-5,-12,10,4);R(GOLD,-1,-16,2,4);}
+ else if(n==='Galhetas'){for(const [dx,c] of [[-6,'#7c0a14'],[6,'#cfe8ff']]){R('#e8eef4',dx-4,-8,8,16);R(c,dx-3,-2,6,9);R('#e8eef4',dx-1.5,-13,3,5);}}
+ else if(n==='Jarra e bacia'){g.fillStyle='#c9c2b4';g.beginPath();g.ellipse(x,y+8,14,4,0,0,7);g.fill();R('#e2ddd2',-5,-10,10,16);R('#e2ddd2',-8,-10,4,3);g.strokeStyle='#e2ddd2';g.lineWidth=2;g.beginPath();g.arc(x+6,y-3,4,-1.4,1.4);g.stroke();}
+ else if(n==='Manustérgio'){R('#f3ede0',-11,-6,22,12);R('#d8cfbd',-11,-1,22,1.5);R('#d8cfbd',-11,3,22,1.5);}
+ else if(n==='Lecionário'){R('#8a1a22',-10,-8,20,15);R('#e0b54e',-1,-6,2,11);R('#e0b54e',-4,-3,8,2);}
+ else if(n==='Turíbulo'){g.strokeStyle='#bfa25a';g.lineWidth=1;g.beginPath();g.moveTo(x,y-16);g.lineTo(x,y-6);g.stroke();R('#d9b448',-7,-6,14,10);R('#b8902e',-5,4,10,3);R('#f3dc8a',-4,-9,8,3);}
+ else if(n==='Cruz processional'){R('#d9b448',-1.5,-17,3,32);R('#d9b448',-7,-12,14,3);}
+ else if(n==='Castiçais'){for(const dx of [-6,6]){R('#d9b448',dx-4,10,8,2);R('#d9b448',dx-1,-2,2,12);R('#fffaf0',dx-1.5,-10,3,8);R('#ffd84a',dx-1,-14,2,3);}}}
+function credGame(s,box){const VC=({Verde:'#2f7d3a',Roxo:'#6a2c8a',Rosa:'#d77aa0',Vermelho:'#b3121f',Branco:'#f1ead8'})[st.vestColor]||'#f1ead8';
+ const names=[...CRED_OK,...CRED_NO.map(x=>x[0])].sort(()=>Math.random()-.5),why=Object.fromEntries(CRED_NO);
+ const ci=(n,x,y)=>{g.save();g.translate(x,y);g.scale(1.5,1.5);credIcon(g,n,0,0,VC);g.restore();};
+ const MOB=MQ.matches,CW=MOB?400:700,CH=MOB?440:220;
+ const it=names.map((n,k)=>({n,ok:CRED_OK.includes(n),hx:MOB?52+(k%4)*98:40+(k%7)*66,hy:MOB?38+(k/4|0)*74:48+(k/7|0)*96,placed:false,gone:false}));
+ panel.classList.add('credp');box.innerHTML=`<p class="rub"><span class="ph">${s.mc?'Cerimoniário · ':''}${esc(s.ph)}</span><span class="msg">Arraste para a credência o que vai nela. O cálice se arruma em camadas, na ordem certa, no lugar marcado.</span></p><canvas class="credc" width="${CW}" height="${CH}" style="aspect-ratio:${CW}/${CH}${MOB?";width:min(100%,calc(46dvh*400/440))":""}" aria-label="Mesa da sacristia à esquerda, credência à direita"></canvas><div class="row"><button class="btn" id="conf">Pronto</button></div><div id="out" aria-live="polite"></div>`;
+ const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg'),out=box.querySelector('#out'),conf=box.querySelector('#conf');
+ const T=MOB?{x:50,y:392,w:300}:{x:494,y:150,w:196},SZ={x:T.x+32,y:T.y},others=[['Píxide',T.x+80],['Galhetas',T.x+114],['Jarra e bacia',T.x+148],['Manustérgio',T.x+180]];
+ let stack=0,errs=0,drag=null,sel=null,down=null,done=false;
+ const sync=()=>{st.credSel=it.filter(i=>i.placed).map(i=>i.n);};st.credSel=[];
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,CW,CH);g.fillStyle='#4a3626';if(MOB){g.fillRect(6,6,388,304);g.fillStyle='#5a4230';for(const y of [70,144,218,292])g.fillRect(6,y,388,4);}else{g.fillRect(6,6,464,208);g.fillStyle='#5a4230';for(const y of [84,180])g.fillRect(6,y,464,4);}
+  g.fillStyle='#c8bfae';g.font='10px monospace';g.textAlign='center';
+  for(const i of it){if(i.placed||i===drag)continue;g.globalAlpha=i.gone?.25:1;if(i===sel){g.strokeStyle='#ffd84a';g.lineWidth=2;g.strokeRect(i.hx-30,i.hy-24,60,56);}ci(i.n,i.hx,i.hy-4);g.fillStyle='#e8dfcc';{const w=i.n.split(' '),h=Math.ceil(w.length/2),L=i.n.length>9&&w.length>1?[w.slice(0,h).join(' '),w.slice(h).join(' ')]:[i.n];L.forEach((t,k)=>g.fillText(t,i.hx,i.hy+24+k*11));};g.globalAlpha=1;}
+  g.fillStyle='#e8dfcc';g.fillText('mesa da sacristia',MOB?200:238,MOB?306:210);
+  // credência
+  g.fillStyle='#6b4a32';g.fillRect(T.x,T.y,T.w,8);g.fillRect(T.x+6,T.y+8,6,60);g.fillRect(T.x+T.w-12,T.y+8,6,60);g.fillStyle='#f3efe6';g.fillRect(T.x,T.y-3,T.w,4);g.fillStyle='#e8dfcc';g.fillText('credência',T.x+T.w/2,T.y+(MOB?32:40));
+  if(!stack){g.strokeStyle='#ffffff44';g.setLineDash([4,4]);g.strokeRect(SZ.x-22,SZ.y-50,44,48);g.setLineDash([]);}
+  // pilha do cálice, em camadas
+  const bx=SZ.x,by=SZ.y-6;g.save();g.translate(bx,by);g.scale(1.5,1.5);g.translate(-bx,-by);if(stack>=1)credIcon(g,'Cálice',bx,by-10,VC);if(stack>=2&&stack<5){g.fillStyle='#f3ede0';g.fillRect(bx-10,by-26,20,3);g.fillRect(bx-10,by-24,3,8);g.fillRect(bx+7,by-24,3,8);}
+  if(stack>=3&&stack<5){g.fillStyle='#d9b448';g.beginPath();g.ellipse(bx,by-28,13,3.5,0,0,7);g.fill();g.fillStyle='#fffaf0';g.fillRect(bx-7,by-32,14,2.5);}
+  if(stack>=4&&stack<5){g.fillStyle='#ffffff';g.fillRect(bx-9,by-36,18,4);}
+  if(stack>=5){g.fillStyle=VC;g.beginPath();g.moveTo(bx-10,by-38);g.lineTo(bx+10,by-38);g.quadraticCurveTo(bx+15,by-20,bx+17,by+4);g.lineTo(bx-17,by+4);g.quadraticCurveTo(bx-15,by-20,bx-10,by-38);g.fill();g.fillStyle='#e0b54e';g.fillRect(bx-17,by+2,34,2);g.fillRect(bx-1,by-30,2,12);g.fillRect(bx-5,by-26,10,2);}
+  if(stack>=6){g.fillStyle='#ffffff';g.fillRect(bx-11,by-42,22,4);g.fillStyle='#b3121f';g.fillRect(bx-2,by-41,4,1.5);}
+  g.restore();
+  for(const [n,x] of others){const i=it.find(q=>q.n===n);if(i&&i.placed)ci(n,x,T.y-18);}
+  if(drag)ci(drag.n,drag.dx,drag.dy);};
+ const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*CW,y:(e.clientY-r.top)/r.height*CH};};
+ const hit=p=>it.find(i=>!i.placed&&!i.gone&&Math.abs(p.x-i.hx)<30&&Math.abs(p.y-i.hy)<30);
+ const onTable=p=>p.x>T.x-10&&p.y>T.y-90&&p.y<T.y+50;
+ const finish=()=>{if(done)return;done=true;conf.hidden=true;const miss=it.filter(i=>i.ok&&!i.placed);if(miss.length){slip('cred',miss.length);errs+=miss.length;}
+  if(s.mc){if(errs){st.mistM+=errs;st.pausas++;}else st.okM++;}if(!errs){award(150);st.F.credOk=1;}
+  panel.classList.add('answered');out.innerHTML=miss.length?'<p class="warn">Faltou: '+esc(miss.map(i=>i.n).join(', '))+'.</p>':'';okBtn(out,s,errs?'Credência conferida.':'✓ Credência e cálice perfeitos!');};
+ const place=i=>{if(done)return;
+  if(!i.ok){errs++;slip('cred');if(s.mc){st.mistM++;}i.gone=true;msg.textContent='✗ '+i.n+' não vai na credência: '+why[i.n]+'.';shake(c);return;}
+  if(CHAL.includes(i.n)){const need=CHAL[stack];if(i.n!==need){errs++;slip('cred');msg.textContent='✗ Fora de ordem. '+(DIF()==='treino'?CHAL_WHY[need]+'.':'Pense em como o cálice se arruma, de baixo para cima.');shake(c);return;}
+   stack++;i.placed=true;sfx('ok');award(15);msg.textContent='✓ '+CHAL_WHY[i.n]+'.';}
+  else{i.placed=true;sfx('ok');award(15);msg.textContent='✓ '+i.n+' na credência.';}
+  sync();if(it.every(q=>!q.ok||q.placed)){draw();finish();}};
+ c.onpointerdown=e=>{if(done)return;e.preventDefault();const p=pos(e);try{c.setPointerCapture(e.pointerId);}catch(_){}down=p;const h=hit(p);
+  if(h){drag=h;h.dx=p.x;h.dy=p.y;}else if(sel&&onTable(p)){const q=sel;sel=null;place(q);}draw();};
+ c.onpointermove=e=>{if(!drag)return;const p=pos(e);drag.dx=p.x;drag.dy=p.y;draw();};
+ c.onpointerup=c.onpointercancel=e=>{if(!drag)return;const p=pos(e),q=drag;drag=null;
+  if(down&&Math.hypot(p.x-down.x,p.y-down.y)<6){sel=sel===q?null:q;msg.textContent=sel?'Agora toque na credência para pôr '+q.n.toLowerCase()+'.':msg.textContent;draw();return;}
+  if(onTable(p))place(q);draw();};
+ conf.onclick=finish;c._it=it;draw();}
 function elevGame(s,box){const k=s.kind,lbl=k==='host'?'a hóstia':'o cálice';st.g=k==='host'?'elevHost':'elevChalice';st.elevMode={k,p:0};
  box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">Segure o botão para elevar ${lbl}, devagar, até o alto.</span></p><div class="meter"><i></i></div><div class="row"><button class="btn hold" id="hold">Segure para elevar</button><button class="btn" id="bellb" hidden>Sineta!</button><button class="btn" id="genu" hidden>Genufletir</button></div><div id="out"></div>`;
  const hold=box.querySelector('#hold'),bellb=box.querySelector('#bellb'),genu=box.querySelector('#genu'),msg=box.querySelector('.msg'),bar=box.querySelector('.meter i');
@@ -804,7 +857,7 @@ function sacristyStatic(){
  cx.fillStyle='#e8d9b0';cx.fillRect(828,300,84,14);cx.fillStyle='#c8bfae';cx.beginPath();cx.ellipse(870,300,30,6,0,0,7);cx.fill();cx.fillStyle='#a89c84';cx.fillRect(866,272,6,26);cx.fillRect(866,272,16,5);cx.fillStyle='#8a7a64';cx.fillRect(840,314,8,70);cx.fillRect(892,314,8,70);
  cx.fillStyle='#5c3c28';cx.beginPath();cx.arc(868,150,22,0,7);cx.fill();cx.fillStyle='#f3ede0';cx.beginPath();cx.arc(868,150,17,0,7);cx.fill();cx.fillStyle='#1d1a2b';cx.fillRect(867,138,2,13);cx.fillRect(867,149,9,2);
 }
-const CRED_ICON={'Cálice':(x,y)=>chalice(x,y,1),'Patena':(x,y)=>{paten(x,y);host(x,y-3,5);},'Corporal':(x,y)=>{cx.fillStyle='#ffffff';cx.fillRect(x-11,y-3,22,4);cx.fillStyle='#b3121f';cx.fillRect(x-2,y-3,4,2);},'Sanguíneo':(x,y)=>{cx.fillStyle='#f3ede0';cx.fillRect(x-8,y-4,16,4);cx.fillStyle='#c8202c';cx.fillRect(x-1,y-4,2,2);},'Pala':(x,y)=>{cx.fillStyle='#f3ede0';cx.fillRect(x-7,y-8,14,8);cx.fillStyle='#d9b448';cx.fillRect(x-1,y-7,2,6);},'Galhetas':(x,y)=>{cx.fillStyle='#c8bfae';cx.fillRect(x-8,y-14,6,14);cx.fillRect(x+2,y-14,6,14);cx.fillStyle='#7a1c2a';cx.fillRect(x-7,y-8,4,7);cx.fillStyle='#9ad0ff';cx.fillRect(x+3,y-8,4,7);},
+const CRED_ICON={'Véu':(x,y)=>{cx.fillStyle='#c8202c';cx.fillRect(x-8,y-6,16,7);},'Píxide':(x,y)=>{cx.fillStyle='#d9b448';cx.fillRect(x-5,y-9,10,9);cx.fillRect(x-1,y-12,2,3);},'Pala':(x,y)=>{cx.fillStyle='#ffffff';cx.fillRect(x-6,y-3,12,3);},'Cálice':(x,y)=>chalice(x,y,1),'Patena':(x,y)=>{paten(x,y);host(x,y-3,5);},'Corporal':(x,y)=>{cx.fillStyle='#ffffff';cx.fillRect(x-11,y-3,22,4);cx.fillStyle='#b3121f';cx.fillRect(x-2,y-3,4,2);},'Sanguíneo':(x,y)=>{cx.fillStyle='#f3ede0';cx.fillRect(x-8,y-4,16,4);cx.fillStyle='#c8202c';cx.fillRect(x-1,y-4,2,2);},'Pala':(x,y)=>{cx.fillStyle='#f3ede0';cx.fillRect(x-7,y-8,14,8);cx.fillStyle='#d9b448';cx.fillRect(x-1,y-7,2,6);},'Galhetas':(x,y)=>{cx.fillStyle='#c8bfae';cx.fillRect(x-8,y-14,6,14);cx.fillRect(x+2,y-14,6,14);cx.fillStyle='#7a1c2a';cx.fillRect(x-7,y-8,4,7);cx.fillStyle='#9ad0ff';cx.fillRect(x+3,y-8,4,7);},
  'Jarra e bacia':(x,y)=>{cx.fillStyle='#c8bfae';cx.beginPath();cx.ellipse(x,y-2,12,3.5,0,0,7);cx.fill();cx.fillRect(x-4,y-18,9,14);},'Manustérgio':(x,y)=>{cx.fillStyle='#ffffff';cx.fillRect(x-8,y-6,16,6);cx.fillStyle='#c8bfae';cx.fillRect(x-8,y-3,16,1);},
  'Lecionário':(x,y)=>{cx.fillStyle='#2f5fa8';cx.fillRect(x-9,y-6,18,6);cx.fillStyle='#d9b448';cx.fillRect(x-1,y-6,2,6);},'Turíbulo':(x,y)=>{cx.fillStyle='#d9b448';cx.beginPath();cx.ellipse(x,y-6,7,5,0,0,7);cx.fill();cx.fillRect(x-1,y-24,2,14);},
  'Cruz processional':(x,y)=>{cx.fillStyle='#8a5a34';cx.fillRect(x-1,y-30,2,30);cx.fillStyle='#d9b448';cx.fillRect(x-2,y-40,4,12);cx.fillRect(x-6,y-36,12,3);},'Castiçais':(x,y)=>{cx.fillStyle='#d9b448';cx.fillRect(x-7,y-12,3,12);cx.fillRect(x+4,y-12,3,12);cx.fillStyle='#f6efe0';cx.fillRect(x-7,y-20,3,8);cx.fillRect(x+4,y-20,3,8);}};
