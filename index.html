@@ -97,7 +97,9 @@ kbd{font:inherit;opacity:.7}
 .missal .pl{flex:.35;background:linear-gradient(90deg,#efe6cf,#fbf6e8);border-right:2px solid #d8cfbd}
 .missal .mh{color:#b3121f;font:bold 12px/1.3 monospace;text-align:center;margin:0 0 6px}
 .missal .ln{margin:2px 0;position:relative;color:#1d1a24;cursor:pointer}.missal .ln.red{color:#b3121f;font-style:italic;font-size:13px}
-.missal .ln.done{color:#8a8070}.missal .ln.cur{background:#ffe9a8}.missal .ln.cur::before{content:'▶';position:absolute;left:-18px;color:#b3121f}
+.missal .ln.done{color:#8a8070}.missal .ln.cur{background:#ffe9a8}.pad.povpad{width:min(100%,300px);cursor:none}
+.missal .blank{color:#b3121f;letter-spacing:1px}.mctl .wrd{flex:1 1 160px}
+.missal .ln.cur::before{content:'▶';position:absolute;left:-18px;color:#b3121f}
 .missal.closed .pg{visibility:hidden}.missal.closed{min-height:70px;background:#6b1a22 repeating-linear-gradient(90deg,#6b1a22 0 40px,#7a222b 40px 42px)}
 .mctl{flex-wrap:wrap;gap:6px}.mctl .opt{margin:0}.redlbl{color:#ff8a8a;font-size:12px;width:100%}
 .rib{border-left:10px solid #c8202c}.rib.r1{border-left-color:#3a9a48}.rib.r2{border-left-color:#e0b54e}.rib.r3{border-left-color:#6a3c96}
@@ -435,13 +437,22 @@ function posePick(out,s,fin){const box=document.createElement('div');box.classNa
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.p===s.g){st.g=s.g;sfx('ok');award(30);box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('good');fin();}
   else{slip('gest');shake(b);b.classList.add('bad');b.disabled=true;if(DIF()==='treino')box.querySelector('[data-p="'+s.g+'"]').classList.add('hint');}});}
 function signPad(out,fin,o={}){const box=document.createElement('div');box.className='mini';
- box.innerHTML='<p class="rub msg">'+esc(o.msg||'Trace o sinal da cruz: primeiro de cima para baixo, depois de um lado ao outro.')+'</p><canvas class="pad" width="200" height="200" aria-label="Área para traçar o sinal da cruz"></canvas>';
- out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg');let strokes=[],cur=null,stage=0;
- const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);if(DIF()==='treino'){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=10;g.beginPath();g.moveTo(100,25);g.lineTo(100,175);g.moveTo(30,85);g.lineTo(170,85);g.stroke();g.setLineDash([]);}
-  g.strokeStyle='#ffd84a';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';for(const z of [...strokes,cur].filter(Boolean)){g.beginPath();z.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}};
+ box.innerHTML='<p class="rub msg">'+esc(o.msg||'Trace o sinal da cruz: primeiro de cima para baixo, depois de um lado ao outro.')+'</p><canvas class="pad'+(o.pov?' povpad':'')+'" width="200" height="200" aria-label="'+(o.pov?'Visão do padre: o pão e o cálice sobre o altar; trace a cruz sobre eles':'Área para traçar o sinal da cruz')+'"></canvas>';
+ out.appendChild(box);box.scrollIntoView({block:'nearest'});const c=box.querySelector('canvas'),g=c.getContext('2d'),msg=box.querySelector('.msg');let strokes=[],cur=null,stage=0,hp={x:150,y:150},smk=[];
+ const pov=()=>{g.fillStyle='#e9e2d2';g.fillRect(0,0,200,200);g.fillStyle='#d9b448';g.fillRect(0,192,200,8);g.fillStyle='#fffdf7';g.fillRect(28,88,144,96);g.strokeStyle='#e6dfcf';g.lineWidth=1;for(const f of [76,124])g.strokeRect(f,88,0,96);g.strokeRect(28,120,144,0);g.strokeRect(28,152,144,0);
+  g.fillStyle='#b3121f';g.fillRect(98,170,4,9);g.fillRect(95,173,10,3);
+  g.fillStyle='#d9b448';g.beginPath();g.ellipse(72,142,30,10,0,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.ellipse(72,139,20,6.5,0,0,7);g.fill();
+  const G1=g.createLinearGradient(110,0,160,0);G1.addColorStop(0,'#a8842e');G1.addColorStop(.4,'#f3dc8a');G1.addColorStop(1,'#9c7826');g.fillStyle=G1;g.fillRect(131,128,6,40);g.beginPath();g.ellipse(134,168,16,4,0,0,7);g.fill();
+  g.beginPath();g.moveTo(114,100);g.bezierCurveTo(114,126,128,132,134,132);g.bezierCurveTo(140,132,154,126,154,100);g.fill();g.fillStyle='#7c0a14';g.beginPath();g.ellipse(134,100,18,5,0,0,7);g.fill();g.strokeStyle='#f3dc8a';g.lineWidth=2;g.stroke();};
+ const hand=()=>{const x=hp.x,y=hp.y;g.lineCap='round';for(const [c,w] of [['#8a7f6c',20],['#ede6d6',16]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x+10,y+16);g.lineTo(220,y+90);g.stroke();}
+  if(o.noG){g.strokeStyle='#bfa25a';g.lineWidth=1.5;g.beginPath();g.moveTo(x+4,y+4);g.lineTo(x,y-2);g.stroke();g.fillStyle='#d9b448';g.beginPath();g.ellipse(x,y+2,8,7,0,0,7);g.fill();g.fillStyle='#b8902e';g.fillRect(x-6,y+6,12,3);g.fillStyle='#e2b48f';g.beginPath();g.ellipse(x+8,y+10,7,8,0,0,7);g.fill();return;}
+  g.fillStyle='#e2b48f';g.beginPath();g.ellipse(x+6,y+12,9,11,-.4,0,7);g.fill();for(const [dx,l] of [[-2,15],[2,17],[6,16]]){g.fillRect(x+dx,y-l+8,3.5,l);}g.fillStyle='#c99a74';g.fillRect(x+10,y+4,7,3);};
+ const draw=()=>{g.fillStyle='#0c0b18';g.fillRect(0,0,200,200);if(o.pov)pov();if(DIF()==='treino'){g.strokeStyle='#ffffff2a';g.setLineDash([8,8]);g.lineWidth=10;g.beginPath();g.moveTo(100,25);g.lineTo(100,175);g.moveTo(30,85);g.lineTo(170,85);g.stroke();g.setLineDash([]);}
+  g.lineCap='round';g.lineJoin='round';for(const [col,w] of o.pov?[[o.noG?'#ffffff55':'#ffd84a44',14],[o.noG?'#ffffffaa':'#ffd84acc',5]]:[['#ffd84a',9]]){g.strokeStyle=col;g.lineWidth=w;for(const z of [...strokes,cur].filter(Boolean)){g.beginPath();z.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}}
+  if(o.pov){g.save();g.translate(hp.x,hp.y);g.scale(1.6,1.6);g.translate(-hp.x,-hp.y);hand();g.restore();}};
  draw();const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200};};
- c.onpointerdown=e=>{if(stage>1)return;e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}cur=[pos(e)];draw();};
- c.onpointermove=e=>{if(cur){cur.push(pos(e));draw();}};
+ c.onpointerdown=e=>{if(stage>1)return;e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}cur=[pos(e)];hp=cur[0];draw();};
+ c.onpointermove=e=>{if(o.pov&&stage<2){hp=pos(e);if(!cur)draw();}if(cur){cur.push(pos(e));draw();}};
  c.onpointerup=c.onpointercancel=()=>{if(!cur)return;const z=cur;cur=null;if(z.length<2){draw();return;}const a=z[0],b=z[z.length-1],dx=b.x-a.x,dy=b.y-a.y,min=Math.min(140,100/TOL());
   const vert=dy>min&&Math.abs(dx)<Math.abs(dy)*.6,hor=Math.abs(dx)>min&&Math.abs(dy)<Math.abs(dx)*.6;
   if(stage===0&&vert){strokes=[z];stage=1;sfx('turn');msg.textContent='Agora a linha de um lado ao outro.';draw();return;}
@@ -475,7 +486,7 @@ function circleAltar(out,fin){const box=document.createElement('div');box.classN
   msg.textContent='Ainda não deu a volta inteira. Recomece e circule todo o altar.';draw();};}
 function thurGame(out,s,fin){st.F.thurUsed=1;const seq=[];
  if(s.pa==='incBook')seq.push(f=>ductos(out,'Incense o livro dos Evangelhos: três ductos duplos.',f));
- else{if((s.paDur||7)>7)seq.push(f=>signPad(out,f,{msg:'Primeiro as oferendas: com o turíbulo, trace uma cruz sobre o pão e o vinho.',done:'✓ Oferendas incensadas.',noG:1}));
+ else{if((s.paDur||7)>7)seq.push(f=>signPad(out,f,{pov:1,msg:'Primeiro as oferendas: com o turíbulo na mão, trace uma cruz sobre o pão e o vinho.',done:'✓ Oferendas incensadas.',noG:1}));
   seq.push(f=>ductos(out,'Agora a cruz do altar: três ductos duplos.',f));seq.push(f=>walkAltar(out,f));}
  let k=0;const nx=()=>{out.querySelectorAll('.mini').forEach(x=>x.remove());if(k<seq.length)seq[k++](nx);else{out.insertAdjacentHTML('beforeend','<p class="done">✓ Incensação feita.</p>');fin();}};nx();}
 function orderGame(out,o,fin){const box=document.createElement('div');box.className='mini';
@@ -572,22 +583,31 @@ function missalBook(s){panel.classList.add('credp');const box=panel;
  const lines=[{red:s.rub||'De mãos juntas:',g:s.g||'joined'},...chunkText(s.o[0]).map(t=>({t}))];
  if((/· Epiclese$/.test(s.ph)||/Quam oblationem/.test(s.ph))&&lines.length>2)lines.splice(lines.length-1,0,{red:'Une as mãos e traça um sinal da cruz sobre o pão e o cálice:',g:'sign'});
  let k=-1,errs=0,opened=!s.findEP;const hdr=s.ph.replace(/^OE /,'Oração Eucarística ');
- box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">${opened?'Leia no Missal: diga o preto, faça o vermelho.':'Abra o Missal na Oração Eucarística escolhida: toque na fita certa.'}</span></p><div class="missal"><div class="pg pl" aria-hidden="true">✠</div><div class="pg pr"><p class="mh">${esc(hdr)}</p><div class="ml"></div></div></div><div class="row mctl"></div><div id="out" aria-live="polite"></div>`;
+ box.innerHTML=`<p class="rub"><span class="ph">${esc(s.ph)}</span><span class="msg">${opened?'Recite a oração: complete cada linha com a palavra certa.':'Abra o Missal na Oração Eucarística escolhida: toque na fita certa.'}</span></p><div class="missal"><div class="pg pl" aria-hidden="true">✠</div><div class="pg pr"><p class="mh">${esc(hdr)}</p><div class="ml"></div></div></div><div class="row mctl"></div><div id="out" aria-live="polite"></div>`;
  const ml=box.querySelector('.ml'),ctl=box.querySelector('.mctl'),msg=box.querySelector('.msg'),out=box.querySelector('#out'),bk=box.querySelector('.missal');
- const render=()=>{ml.innerHTML=lines.map((l,i)=>`<p class="ln ${l.red?'red':''} ${i===k?'cur':i<k?'done':''}">${esc(l.red||l.t)}</p>`).join('');const cur=ml.querySelector('.cur');if(cur)cur.scrollIntoView({block:'nearest'});};
+ const corpus=[...new Set(st.steps.filter(x=>x.ep&&x.o&&x.read).flatMap(x=>x.o[0].split(/[\s,;:.!?«»"()—…]+/)).filter(w=>w.length>=5&&/^[\p{L}]+$/u.test(w)))];
+ const keyOf=t=>{const ws=t.split(/[\s,;:.!?«»"()—…]+/).filter(w=>w.length>=5&&/^[\p{L}]+$/u.test(w));if(!ws.length)return null;return ws.sort((a,b)=>b.length-a.length)[Math.min(ws.length-1,Math.random()<.5?0:1)];};
+ lines.forEach(l=>{if(!l.red)l.key=keyOf(l.t);});
+ const lineHTML=(l,i)=>{if(l.red)return esc(l.red);if(i===k&&l.key&&!l.ok){const p=l.t.indexOf(l.key);return esc(l.t.slice(0,p))+'<span class="blank">'+'_'.repeat(Math.min(12,l.key.length))+'</span>'+esc(l.t.slice(p+l.key.length));}return esc(l.t);};
+ const render=()=>{ml.innerHTML=lines.map((l,i)=>`<p class="ln ${l.red?'red':''} ${i===k?'cur':i<k?'done':''}">${lineHTML(l,i)}</p>`).join('');const cur=ml.querySelector('.cur');if(cur)cur.scrollIntoView({block:'nearest'});};
  const ribbons=()=>{bk.classList.add('closed');const R=[1,2,3,4].sort(()=>Math.random()-.5);
   ctl.innerHTML=R.map((n,i)=>`<button class="opt rib r${i}" data-n="${n}"><b>${i+1}</b><span>Oração Eucarística ${esc(EP[n].n)}</span></button>`).join('');
-  ctl.querySelectorAll('.rib').forEach(b=>b.onclick=()=>{if(+b.dataset.n===cfg.ep){sfx('turn');award(30);bk.classList.remove('closed');opened=true;msg.textContent='Leia no Missal: diga o preto, faça o vermelho.';step();}
+  ctl.querySelectorAll('.rib').forEach(b=>b.onclick=()=>{if(+b.dataset.n===cfg.ep){sfx('turn');award(30);bk.classList.remove('closed');opened=true;msg.textContent='Recite a oração: complete cada linha com a palavra certa.';step();}
    else{errs++;slip('ep');shake(b);b.disabled=true;b.classList.add('bad');msg.textContent='Essa não é a Oração Eucarística escolhida para esta Missa.';}});};
+ const spoke=l=>{lastSay=esc(l.t);say(pb,lastSay);sfx('turn');};
  const step=()=>{k++;render();const l=lines[k];
-  if(!l){ctl.innerHTML='';if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),300);panel.classList.add('answered');okBtn(out,s,errs?'Lido.':'✓ Lido e rezado sem erros.');return;}
-  if(l.red){const pool=Object.keys(GEST).filter(x=>x!==l.g&&!(l.g==='sign'&&/^hold/.test(x))).sort(()=>Math.random()-.5).slice(0,2),opts=[l.g,...pool].sort(()=>Math.random()-.5);
-   ctl.innerHTML='<span class="redlbl">Faça o vermelho:</span>'+opts.map((x,i)=>`<button class="opt gst" data-g="${x}"><b>${i+1}</b><span>${esc(GEST[x])}</span></button>`).join('');
-   ctl.querySelectorAll('.gst').forEach(b=>b.onclick=()=>{if(b.dataset.g===l.g){st.g=l.g;if(l.g==='sign')setTimeout(()=>{if(st.g==='sign')st.g='joined';},1300);sfx('ok');award(20);step();}
-    else{errs++;slip('gest');shake(b);b.disabled=true;b.classList.add('bad');if(DIF()==='treino')ctl.querySelector(`.gst[data-g="${l.g}"]`).classList.add('hint');}});
-   ctl.querySelector('.gst').focus({preventScroll:true});return;}
-  lastSay=esc(l.t);say(pb,lastSay);sfx('turn');
-  ctl.innerHTML=`<button class="btn" id="mread">${k===lines.length-1?'Terminar ✓':'Ler a próxima linha ▼'}</button>`;const b=ctl.querySelector('#mread');b.onclick=step;b.focus({preventScroll:true});};
+  if(!l){ctl.innerHTML='';if(s.r)setTimeout(()=>say(vb,'<b>Povo</b>'+esc(s.r)),300);panel.classList.add('answered');okBtn(out,s,errs?'Oração rezada.':'✓ Rezada sem tropeçar em nenhuma palavra.');return;}
+  if(l.red&&l.g==='sign'){ctl.innerHTML='';signPad(ctl,()=>{setTimeout(()=>{if(st.g==='sign')st.g='joined';},900);setTimeout(step,500);},{pov:1,msg:'Com a mão direita, trace uma cruz sobre o pão e o cálice: de cima para baixo e depois de um lado ao outro.',done:'✓ Oferendas abençoadas.'});return;}
+  if(l.red){st.g=l.g;ctl.innerHTML='<span class="redlbl">✓ '+esc(l.red.replace(/:$/,''))+'</span>';setTimeout(step,900);return;}
+  if(!l.key){spoke(l);ctl.innerHTML=`<button class="btn" id="mread">${k===lines.length-1?'Terminar ✓':'Continuar ▼'}</button>`;const b=ctl.querySelector('#mread');b.onclick=step;b.focus({preventScroll:true});return;}
+  const low=l.key.toLowerCase(),pool=corpus.filter(w=>w.toLowerCase()!==low&&Math.abs(w.length-l.key.length)<=3&&!l.t.includes(w)).sort(()=>Math.random()-.5).slice(0,2);
+  while(pool.length<2)pool.push(['gloriosa','misericórdia','sacrifício','santidade'][pool.length]);
+  const opts=[l.key,...pool].sort(()=>Math.random()-.5);
+  ctl.innerHTML='<span class="redlbl">Qual palavra completa a linha?</span>'+opts.map((w,i)=>`<button class="opt wrd" data-w="${esc(w)}"><b>${i+1}</b><span>${esc(w)}</span></button>`).join('');
+  ctl.querySelectorAll('.wrd').forEach(b=>b.onclick=()=>{if(b.dataset.w===l.key){l.ok=true;award(10);render();spoke(l);ctl.querySelectorAll('.wrd').forEach(x=>x.disabled=true);b.classList.add('good');setTimeout(step,k===lines.length-1?500:700);}
+   else{errs++;slip('ep');shake(b);b.disabled=true;b.classList.add('bad');if(DIF()==='treino')ctl.querySelector(`.wrd[data-w="${CSS.escape(l.key)}"]`).classList.add('hint');}});
+  ctl.querySelector('.wrd').focus({preventScroll:true});};
+ ml._cur=()=>lines[k];
  ml.onclick=()=>{const b=ctl.querySelector('#mread');if(b)b.click();};
  if(opened)step();else ribbons();}
 
